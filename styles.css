@@ -2219,3 +2219,23 @@ body {
     transform: translateX(0);
   }
 }
+
+.sold-stamp:not([hidden]) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  padding: .14em .35em;
+  border: .09em solid currentColor;
+  border-radius: .12em;
+  background: #fff7f4f2;
+  color: #a51d24;
+  font: 900 clamp(1.7rem, 3.2vw, 3rem)/1.1 system-ui, sans-serif;
+  letter-spacing: .045em;
+  pointer-events: none;
+}
+
+.product-image-frame .sold-stamp {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+}

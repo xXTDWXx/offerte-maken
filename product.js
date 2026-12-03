@@ -784,7 +784,7 @@ function renderSaunaStockDelivery(product, stockData) {
 
 async function getCurrentOfferDeliveryTerm(product) {
   if (!product) return '';
-  if (product.showroomOffer) return 'In overleg';
+  if (product.showroomOffer) return product.showroomOffer.sold ? 'Verkocht' : 'In overleg';
 
   const stockData = await getSpaStockData();
   if (!window.SunspaStockStatus.isFresh(stockData)) return 'Beschikbaarheid en levering op aanvraag';
@@ -819,7 +819,7 @@ function updateSpaStockDelivery() {
   const wrap = $('spaStockDelivery');
   if (currentProduct?.showroomOffer && wrap) {
     wrap.hidden = false;
-    wrap.innerHTML = `<div class="spa-stock-head"><span>Showroommodel</span><span class="spa-stock-state">${escapeHtml(currentProduct.showroomOffer.location)}</span></div><div>Levering in overleg</div>`;
+    wrap.innerHTML = `<div class="spa-stock-head"><span>Showroommodel</span><span class="spa-stock-state">${escapeHtml(currentProduct.showroomOffer.location)}</span></div><div>${currentProduct.showroomOffer.sold ? 'Verkocht' : 'Levering in overleg'}</div>`;
     return;
   }
   const showSpaStock = currentProduct && hasSpaColorOptions(currentProduct.type);
@@ -4685,6 +4685,8 @@ async function printOfferte({ autoPrint = true } = {}) {
 
 function renderProduct(p) {
   currentProduct = p;
+  const soldStamp = document.querySelector('.product-image-frame .sold-stamp');
+  if (soldStamp) soldStamp.hidden = !p.showroomOffer?.sold;
   SAUNA_ACCESSORIES.forEach(({ id }) => { if ($(id)) $(id).checked = false; });
   if ($('customInstallationPrice')) $('customInstallationPrice').value = '';
   if ($('infraredInstallationFloor')) $('infraredInstallationFloor').value = '';

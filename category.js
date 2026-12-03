@@ -409,6 +409,8 @@ function renderGrid() {
     const card = node.querySelector('.card');
     const cardLink = node.querySelector('[data-open]');
     const img = node.querySelector('.card-img');
+    const soldStamp = node.querySelector('.sold-stamp');
+    if (soldStamp) soldStamp.hidden = !p.showroomOffer?.sold;
     const badge = node.querySelector('[data-badge]');
     const showroomBadge = node.querySelector('[data-showroom]');
     const stockStatus = node.querySelector('[data-stock-status]');
@@ -432,7 +434,7 @@ if (showroomBadge) {
 }
 
     if (stockStatus) {
-      const available = p.showroomOffer ? true : window.SunspaStockStatus?.getAvailability?.(p, spaStockData);
+      const available = p.showroomOffer ? !p.showroomOffer.sold : window.SunspaStockStatus?.getAvailability?.(p, spaStockData);
       stockStatus.hidden = typeof available !== 'boolean';
       stockStatus.classList.toggle('stock-dot--available', available === true);
       stockStatus.classList.toggle('stock-dot--unavailable', available === false);

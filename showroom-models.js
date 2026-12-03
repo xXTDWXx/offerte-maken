@@ -7,7 +7,7 @@
   });
   const includedOptionsTotal = Object.values(optionPrices).reduce((sum, price) => sum + price, 0);
   const offers = [
-    { id: 'showroom::bullfrog-m7-gent', productId: 'spa::bullfrog-m7', location: 'Gent', innerColor: 'Solitude', cabinetColor: 'Ebony', total: 21495,
+    { id: 'showroom::bullfrog-m7-gent', productId: 'spa::bullfrog-m7', location: 'Gent', sold: true, innerColor: 'Solitude', cabinetColor: 'Ebony', total: 21495,
       images: [
         { src: 'images/showroom/bullfrog-m7-gent-vooraanzicht.jpeg', label: 'M7 showroommodel Gent — vooraanzicht' },
         { src: 'images/showroom/bullfrog-m7-gent-binnenzijde.jpeg', label: 'M7 showroommodel Gent — binnenzijde' }
