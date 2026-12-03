@@ -135,7 +135,6 @@
     "Levering & installatie — Gelijkvloers": "Livraison et installation — Rez-de-chaussée",
     "Levering & installatie — Verdieping": "Livraison et installation — Étage",
     "Cover & trap inclusief": "Couverture et escalier inclus",
-    "Doosje met 2 pralines van The Chocolate Line": "Coffret de 2 pralines de The Chocolate Line",
     "Gratis bij bestelling": "Offert à la commande",
     "Onderhoudspakket": "Kit d'entretien",
     "Filterset (zwemspa)": "Kit de filtres (spa de nage)",

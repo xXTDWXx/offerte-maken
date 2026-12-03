@@ -2157,7 +2157,7 @@ function getSelectedOfferLines() {
   const showroom = showroomPricing();
   if (showroom) lines.push({ label: 'Showroomkorting', price: -showroom.discount });
   if ($('optPralines')?.checked) {
-    lines.push({ label: 'Doosje met 2 pralines van The Chocolate Line', price: 0 });
+    lines.push({ label: 'pralines', price: 0 });
   }
   return lines;
 }
