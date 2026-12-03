@@ -804,12 +804,14 @@ function getOfferRowsHtml() {
     { label: `Cover: ${current.coverLabel}`, price: current.cover }
   ];
 
-  const extraItems = selectedCheckboxes("extra");
+  const gift = document.getElementById("optPralines");
+  const extraItems = selectedCheckboxes("extra").filter(input => input !== gift);
   if (extraItems.length) {
     const extraLabels = extraItems.map(input => input.dataset.label || getLabelFromCheckbox(input)).join(", ");
     const extraPrice = extraItems.reduce((sum, input) => sum + Number(input.value), 0);
     lines.push({ label: `Extra's: ${extraLabels}`, price: extraPrice });
   }
+  if (gift?.checked) lines.push({ label: gift.dataset.label, price: 0 });
 
   return lines.map((item, index) => `
     <tr>

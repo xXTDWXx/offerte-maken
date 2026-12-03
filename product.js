@@ -2156,6 +2156,9 @@ function getSelectedOfferLines() {
 
   const showroom = showroomPricing();
   if (showroom) lines.push({ label: 'Showroomkorting', price: -showroom.discount });
+  if ($('optPralines')?.checked) {
+    lines.push({ label: 'Doosje met 2 pralines van The Chocolate Line', price: 0 });
+  }
   return lines;
 }
 
@@ -4781,6 +4784,7 @@ function renderProduct(p) {
   if ($('optCoverTrap')) $('optCoverTrap').checked = true;
   if ($('optCoverlift')) $('optCoverlift').checked = false;
   if ($('optCoverlift2')) $('optCoverlift2').checked = false;
+  if ($('optPralines')) $('optPralines').checked = true;
   if ($('optMaint')) $('optMaint').checked = false;
   if ($('optSpaBalancer')) $('optSpaBalancer').checked = false;
   if ($('optDigitalTester')) $('optDigitalTester').checked = false;
