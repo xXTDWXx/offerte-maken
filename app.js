@@ -1,7 +1,7 @@
 // Sunspa catalogus - overzichtspagina
 // Klik op een product gaat naar product.html?id=PRODUCT_ID
 
-const PRODUCTS_URL = new URL('products.json', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=nl-20261203', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 
 // --- Catalog refs
@@ -78,7 +78,8 @@ function getShowrooms(p) {
 }
 
 async function fetchProductItems(url, { force = false, label = 'producten' } = {}) {
-  const fetchUrl = force ? `${url}?t=${Date.now()}` : url;
+  const fetchUrl = new URL(url);
+  if (force) fetchUrl.searchParams.set('t', Date.now());
   const res = await fetch(fetchUrl, { cache: force ? 'no-store' : 'default' });
 
   if (!res.ok) {
@@ -152,7 +153,7 @@ function getProductAction(product) {
 }
 
 function productActionLabel() {
-  return window.SunspaPromotions?.label() || 'Black Friday';
+  return window.SunspaPromotions?.label() || 'Actieprijs';
 }
 
 function productActionConditions(product) {
@@ -167,7 +168,9 @@ function productPriceHtml(p) {
   const action = getProductAction(p);
 
   if (!action) {
-    return escapeHtml(p.price_display || euro(p.price || 0));
+    const prefix = p.variant_label === 'Uitvoering' && p.variants?.length
+      ? (window.SunspaI18n?.isFrench?.() ? 'À partir de ' : 'Vanaf ') : '';
+    return escapeHtml(p.price_display || prefix + euro(p.price || 0));
   }
 
   return `

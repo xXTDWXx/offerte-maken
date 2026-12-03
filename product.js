@@ -1,4 +1,4 @@
-const PRODUCTS_URL = new URL('products.json', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=nl-20261203', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 const ELECTRICAL_SCHEMA_URL = new URL('stroom.html', document.baseURI).toString();
 
@@ -140,7 +140,7 @@ function getProductAction(product) {
 }
 
 function productActionLabel() {
-  return window.SunspaPromotions?.label() || 'Black Friday';
+  return window.SunspaPromotions?.label() || 'Actieprijs';
 }
 
 function productActionConditions(product) {
