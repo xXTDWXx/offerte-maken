@@ -2346,6 +2346,8 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-nashville-1.png",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-nashville-1.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-nashville-1.png","label":"myspa-nashville-1"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/kleine-jacuzzi.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/kleine-jacuzzi-650x650.webp","label":"jacuzzi in tuin met coverhoes"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-b.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-b-650x650.webp","label":"Myspa nashville vanaf de zijkant"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-c.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-c-650x650.webp","label":"Myspa nashville vanaf de zijkant"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-d.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/MSP1600-d-650x650.webp","label":"Myspa nashville vanaf de zijkant"}],
       "price": 7250,
+      "sale_price": 5991.74,
+      "sale_stock_only": true,
       "bullets": [],
       "specs": [
         {
@@ -2878,6 +2880,8 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-quebec-jacuzzi-1.jpg",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-quebec-jacuzzi-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/myspa-quebec-jacuzzi-1-768x768.jpg","label":"myspa-quebec-jacuzzi"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2023/09/whatsapp_image_2022-02-14_at_15.01.56_1.jpeg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2023/09/whatsapp_image_2022-02-14_at_15.01.56_1-650x650.jpeg","label":"MySpa Quebec"}],
       "price": 7750,
+      "sale_price": 6404.96,
+      "sale_stock_only": true,
       "bullets": [],
       "specs": [
         {
@@ -3520,6 +3524,8 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/05/myspa-double-dutch-jacuzzi-1.jpg",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/myspa-double-dutch-jacuzzi-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/myspa-double-dutch-jacuzzi-1.jpg","label":"myspa-double-dutch-jacuzzi"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/DoubleDutch-MSP-X2100-1MD-Side1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/DoubleDutch-MSP-X2100-1MD-Side1-650x650.jpg","label":"DoubleDutch-MSP-X2100-1MD Side1"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/Myspa-Double-Dutch.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/05/Myspa-Double-Dutch-650x650.webp","label":"Myspa Double Dutch"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/WhatsApp-Image-2021-11-19-at-13.13.46.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/04/WhatsApp-Image-2021-11-19-at-13.13.46-650x540.webp","label":"wellness tuin met jacuzzi en barrelsauna van sunspa benelux"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/03/20220419_102838-scaled.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/03/20220419_102838-scaled-650x650.jpg","label":"Myspa jacuzzi bruin"}],
       "price": 8695,
+      "sale_price": 7185.95,
+      "sale_stock_only": true,
       "bullets": [],
       "specs": [
         {
@@ -7646,8 +7652,7 @@
       "title": "i100 Infrarood sauna",
       "url": "https://www.sunspabenelux.be/p/i100-infrarood-sauna/",
       "image": "https://www.sunspabenelux.nl/wp-content/uploads/2022/07/i100-Schuin-voor.jpg",
-      "price": 5250,
-      "sale_price": 3250,
+      "price": 3250,
       "bullets": [],
       "specs": [
         {
@@ -7831,8 +7836,7 @@
       "title": "i120 Infrarood sauna",
       "url": "https://www.sunspabenelux.be/p/i120-infrarood-sauna/",
       "image": "https://www.sunspabenelux.nl/wp-content/uploads/2022/07/infrarood-sauna-i120-Schuin-voor.jpg",
-      "price": 5550,
-      "sale_price": 3495,
+      "price": 3495,
       "bullets": [],
       "specs": [
         {
@@ -8021,8 +8025,7 @@
       "title": "130 Infrarood sauna",
       "url": "https://www.sunspabenelux.be/p/130-infrarood-sauna/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/07/130-infrarood-sauna.webp",
-      "price": 5750,
-      "sale_price": 3895,
+      "price": 3895,
       "bullets": [],
       "specs": [
         {
@@ -8265,8 +8268,7 @@
       "title": "i150 Infrarood sauna",
       "url": "https://www.sunspabenelux.be/p/i150-infrarood-sauna/",
       "image": "https://www.sunspabenelux.nl/wp-content/uploads/2022/08/i150-2.jpg",
-      "price": 6050,
-      "sale_price": 3950,
+      "price": 3950,
       "bullets": [],
       "specs": [
         {
@@ -8570,8 +8572,7 @@
       "title": "160 Infrarood sauna",
       "url": "https://www.sunspabenelux.be/p/160-infrarood-sauna/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/07/160-1024x1024.jpg",
-      "price": 6650,
-      "sale_price": 4495,
+      "price": 4495,
       "bullets": [],
       "specs": [
         {
