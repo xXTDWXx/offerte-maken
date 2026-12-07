@@ -62,7 +62,7 @@ for (const p of products.filter(p => p.variants?.length)) {
 }
 assert.equal(api.price(products.find(p => p.id === 'spa::sunspa-serenza')), 5395);
 assert.equal(api.price(products.find(p => p.id === 'sauna::traditionele-combi-sauna')), 3250);
-assert.equal(api.price(showroom.find(p => p.id === 'showroom::bullfrog-a7d-select-brugge')), 23958);
+assert.equal(api.price(showroom.find(p => p.id === 'showroom::bullfrog-a7d-select-brugge')), 18895);
 for (const name of ['index.html','category.html','actie.html','product.html']) {
   const html = read(name);
   const promotions = html.indexOf('src="promotions.js?');

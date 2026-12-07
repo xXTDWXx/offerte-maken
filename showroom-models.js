@@ -13,7 +13,7 @@
         { src: 'images/showroom/bullfrog-m7-gent-binnenzijde.jpeg', label: 'M7 showroommodel Gent — binnenzijde' }
       ]
     },
-    { id: 'showroom::bullfrog-a7d-select-brugge', productId: 'spa::bullfrog-a7d-select', location: 'Brugge', innerColor: 'Snow', cabinetColor: 'Ebony', total: 23958 },
+    { id: 'showroom::bullfrog-a7d-select-brugge', productId: 'spa::bullfrog-a7d-select', location: 'Brugge', innerColor: 'Snow', cabinetColor: 'Ebony', total: 18895 },
     { id: 'showroom::bullfrog-a7l-choice-gent', productId: 'spa::bullfrog-a7l-choice', location: 'Gent', innerColor: 'Mist', cabinetColor: 'Coastal Grey', total: 16995,
       images: [
         { src: 'images/showroom/bullfrog-a7l-choice-gent-vooraanzicht.jpeg', label: 'A7L Choice showroommodel Gent — vooraanzicht' },
