@@ -57,3 +57,43 @@
   .pv-filters { padding: 14px; }
   .pv-field, .pv-filters .btn { flex-basis: 100%; }
 }
+
+/* This print stylesheet is activated only by PV; it does not affect a kassabon. */
+.pv-print-root { display: none; }
+.pv-print-dates { display: flex; gap: 12px; flex-wrap: wrap; }
+.pv-print-dates > .pv-field { flex-basis: 145px; }
+.pv-login .pv-print-showroom { font-weight: 700; margin-bottom: 12px; }
+.pv-print-dialog .pv-login-status { margin-bottom: 0; }
+@page sunspa-pv { size: A4 portrait; margin: 12mm; }
+@media print {
+  body.pv-print-active { margin: 0 !important; color: #172635; background: #fff !important; }
+  body.pv-print-active > :not(.pv-print-root) { display: none !important; }
+  body.pv-print-active > .pv-print-root {
+    display: block;
+    page: sunspa-pv;
+    font: 10pt/1.35 "Segoe UI", Arial, sans-serif;
+    color: #172635;
+  }
+  .pv-print-root .pv-print-header { margin-bottom: 4mm; border-bottom: 1px solid #18364f; padding-bottom: 3mm; }
+  .pv-print-root .pv-print-header p { margin: 1mm 0 0; }
+  .pv-print-root .pv-print-header h1 { margin: 0; font-size: 19pt; letter-spacing: 0; color: #18364f; }
+  .pv-print-root .pv-summary { display: flex; flex-wrap: wrap; gap: 2mm; margin: 0 0 4mm; break-inside: avoid; }
+  .pv-print-root .pv-stat { flex: 1 1 34mm; color: #172635; background: #fff; border: 1px solid #91a1af; border-radius: 0; padding: 2mm 3mm; }
+  .pv-print-root .pv-stat span { font-size: 8.5pt; }
+  .pv-print-root .pv-stat strong { margin-top: 1mm; font-size: 11pt; }
+  .pv-print-root .pv-day { color: #18364f; font-size: 11pt; margin: 3mm 0 1.4mm; break-after: avoid; }
+  .pv-print-root .pv-sale { border: 1px solid #91a1af; border-radius: 0; overflow: visible; margin: 0 0 2.5mm; }
+  .pv-print-root .pv-sale-compact { break-inside: avoid; page-break-inside: avoid; }
+  .pv-print-root .pv-sale-head { color: #172635; background: #fff; padding: 1.4mm 2mm; gap: 1.5mm; border-color: #b6c1ca; break-after: avoid; }
+  .pv-print-root .pv-sale-meta { gap: 1.5mm; }
+  .pv-print-root .pv-sale-head h3, .pv-print-root .pv-sale-total { font-size: 10pt; }
+  .pv-print-root .pv-payment, .pv-print-root .pv-payment.unknown { color: #172635; background: none; border: 0; font-size: 8.5pt; padding: 0; }
+  .pv-print-root .pv-table thead { display: table-header-group; }
+  .pv-print-root .pv-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .pv-print-root .pv-table td, .pv-print-root .pv-table th { padding: 1.2mm 2mm; font-size: 9pt; border-color: #d3dae0; }
+  .pv-print-root .pv-table th:first-child { width: 52%; }
+  .pv-print-root .pv-table th:nth-child(2) { width: 12%; }
+  .pv-print-root .pv-table th:nth-child(3), .pv-print-root .pv-table th:nth-child(4) { width: 18%; }
+  .pv-print-root .pv-reference { font-size: 8pt; padding: 1.2mm 2mm; }
+  .pv-print-root .pv-note { font-size: 9pt; margin: 0 0 2mm; }
+}

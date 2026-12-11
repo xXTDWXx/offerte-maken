@@ -58,6 +58,23 @@
         </div>
       </form>
     </dialog>
+    <dialog class="pv-login pv-print-dialog" id="pvPrintDialog" aria-labelledby="pvPrintTitle" aria-describedby="pvPrintHelp">
+      <form id="pvPrintForm">
+        <h2 id="pvPrintTitle">Lijst afdrukken</h2>
+        <p id="pvPrintHelp">Kies de periode voor het PV-overzicht. Alle verkopen uit deze periode komen op de afdruk, ook die van volgende pagina’s.</p>
+        <p class="pv-print-showroom" id="pvPrintShowroom"></p>
+        <div class="pv-print-dates">
+          <div class="pv-field"><label for="pvPrintFrom">Van</label><input id="pvPrintFrom" type="date" required /></div>
+          <div class="pv-field"><label for="pvPrintTo">Tot en met</label><input id="pvPrintTo" type="date" required /></div>
+        </div>
+        <p id="pvPrintStatus" class="pv-login-status" role="status" aria-live="polite"></p>
+        <div class="pv-login-actions">
+          <button type="button" class="btn" id="pvPrintCancel">Annuleren</button>
+          <button type="submit" class="btn btn-primary" id="pvPrintSubmit">Afdrukken</button>
+        </div>
+      </form>
+    </dialog>
+    <section class="pv-print-root" id="pvPrintRoot" aria-label="Afdruk van het PV-overzicht"></section>
     <section class="pv-overview" id="pvOverview" hidden aria-labelledby="pvTitle">
       <header class="pv-header">
         <h1 id="pvTitle" tabindex="-1">PV overzicht</h1>
@@ -79,6 +96,7 @@
             <select id="pvShowroom"><option value="">Alle showrooms</option>${Object.entries(SHOWROOMS).map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`).join('')}</select>
           </div>
           <button class="btn btn-primary" type="submit">Toon verkopen</button>
+          <button class="btn" id="pvPrintOpen" type="button" aria-haspopup="dialog">Lijst afdrukken</button>
         </form>
         <div id="pvStatus" class="pv-status" role="status"></div>
         <div id="pvResults" hidden>
@@ -97,7 +115,9 @@
   const ids = ['Login', 'LoginForm', 'Password', 'LoginStatus', 'LoginSubmit', 'Cancel',
     'Overview', 'Title', 'Close', 'Filters', 'Period', 'Month', 'Week', 'From', 'To',
     'MonthField', 'WeekField', 'FromField', 'ToField', 'Showroom', 'Status',
-    'Results', 'Summary', 'MissingPayment', 'Sales', 'Pagination', 'Prev', 'Next', 'PageInfo'];
+    'Results', 'Summary', 'MissingPayment', 'Sales', 'Pagination', 'Prev', 'Next', 'PageInfo',
+    'PrintDialog', 'PrintForm', 'PrintShowroom', 'PrintFrom', 'PrintTo', 'PrintStatus',
+    'PrintCancel', 'PrintSubmit', 'PrintRoot', 'PrintOpen'];
   const ui = Object.fromEntries(ids.map(id => [id, document.getElementById('pv' + id)]));
   let client = null;
   let sales = [];
@@ -105,6 +125,9 @@
   let generation = 0;
   let timer = null;
   let controller = null;
+  let loadedRange = null;
+  let printController = null;
+  let printShowroom = '';
 
   function disposeClient(oldClient) {
     if (oldClient) void oldClient.auth.signOut({ scope: 'local' }).catch(() => {});
@@ -114,6 +137,9 @@
     clearTimeout(timer);
     controller?.abort();
     controller = null;
+    loadedRange = null;
+    closePrintDialog();
+    clearPrintDocument();
     const oldClient = client;
     client = null;
     disposeClient(oldClient);
@@ -233,6 +259,54 @@
     return { from, to, showroom: ui.Showroom.value };
   }
 
+  function rangeLabel(range) {
+    return range.from ? dateLabel(range.from) + ' t/m ' + dateLabel(range.to) : 'Alle datums';
+  }
+
+  function showroomLabel(showroom) {
+    return SHOWROOMS[showroom] || 'Alle showrooms';
+  }
+
+  async function fetchSales(activeClient, range, request) {
+    const snapshot = new Date().toISOString();
+    const requestedUpper = range.to ? midnight(addDays(range.to, 1)) : snapshot;
+    const upper = requestedUpper < snapshot ? requestedUpper : snapshot;
+    const lower = range.from ? midnight(range.from) : null;
+    const loaded = [];
+    // Read every page explicitly: Supabase otherwise caps report totals.
+    for (let offset = 0; ; offset += FETCH_SIZE) {
+      let query = activeClient.from('showroom_stock_sales').select('id,showroom,sold_at,payment_method')
+        .order('sold_at', { ascending: false }).order('id', { ascending: true })
+        .lt('sold_at', upper).range(offset, offset + FETCH_SIZE - 1).abortSignal(request.signal);
+      if (lower) query = query.gte('sold_at', lower);
+      if (range.showroom) query = query.eq('showroom', range.showroom);
+      const { data, error } = await query;
+      if (request.signal.aborted) return [];
+      if (error) throw error;
+      loaded.push(...data);
+      if (data.length < FETCH_SIZE) break;
+    }
+    const byId = new Map(loaded.map(sale => [sale.id, { ...sale, items: [], cents: 0 }]));
+    for (let start = 0; start < loaded.length; start += FETCH_SIZE) {
+      const saleIds = loaded.slice(start, start + FETCH_SIZE).map(sale => sale.id);
+      for (let offset = 0; ; offset += FETCH_SIZE) {
+        const { data, error } = await activeClient.from('showroom_stock_sale_items')
+          .select('id,sale_id,product_title,quantity,unit_price')
+          .in('sale_id', saleIds).order('id').range(offset, offset + FETCH_SIZE - 1).abortSignal(request.signal);
+        if (request.signal.aborted) return [];
+        if (error) throw error;
+        data.forEach(item => {
+          const sale = byId.get(item.sale_id);
+          const cents = Math.round(Number(item.unit_price) * 100) * Number(item.quantity);
+          sale.items.push({ ...item, cents });
+          sale.cents += cents;
+        });
+        if (data.length < FETCH_SIZE) break;
+      }
+    }
+    return [...byId.values()];
+  }
+
   async function loadSales() {
     if (!client) return;
     controller?.abort();
@@ -244,51 +318,17 @@
     ui.Sales.replaceChildren();
     ui.Summary.replaceChildren();
     sales = [];
+    loadedRange = null;
     ui.Status.classList.remove('error');
     ui.Status.textContent = 'Verkopen laden…';
     try {
       const range = selectedRange();
-      const snapshot = new Date().toISOString();
-      const requestedUpper = range.to ? midnight(addDays(range.to, 1)) : snapshot;
-      const upper = requestedUpper < snapshot ? requestedUpper : snapshot;
-      const lower = range.from ? midnight(range.from) : null;
-      const loaded = [];
-      // Read every page explicitly: Supabase otherwise caps report totals.
-      for (let offset = 0; ; offset += FETCH_SIZE) {
-        let query = activeClient.from('showroom_stock_sales').select('id,showroom,sold_at,payment_method')
-          .order('sold_at', { ascending: false }).order('id', { ascending: true })
-          .lt('sold_at', upper).range(offset, offset + FETCH_SIZE - 1).abortSignal(request.signal);
-        if (lower) query = query.gte('sold_at', lower);
-        if (range.showroom) query = query.eq('showroom', range.showroom);
-        const { data, error } = await query;
-        if (error) throw error;
-        if (request.signal.aborted || generation !== activeGeneration) return;
-        loaded.push(...data);
-        if (data.length < FETCH_SIZE) break;
-      }
-      const byId = new Map(loaded.map(sale => [sale.id, { ...sale, items: [], cents: 0 }]));
-      for (let start = 0; start < loaded.length; start += FETCH_SIZE) {
-        const saleIds = loaded.slice(start, start + FETCH_SIZE).map(sale => sale.id);
-        for (let offset = 0; ; offset += FETCH_SIZE) {
-          const { data, error } = await activeClient.from('showroom_stock_sale_items')
-            .select('id,sale_id,product_title,quantity,unit_price')
-            .in('sale_id', saleIds).order('id').range(offset, offset + FETCH_SIZE - 1).abortSignal(request.signal);
-          if (error) throw error;
-          if (request.signal.aborted || generation !== activeGeneration) return;
-          data.forEach(item => {
-            const sale = byId.get(item.sale_id);
-            const cents = Math.round(Number(item.unit_price) * 100) * Number(item.quantity);
-            sale.items.push({ ...item, cents });
-            sale.cents += cents;
-          });
-          if (data.length < FETCH_SIZE) break;
-        }
-      }
+      const loaded = await fetchSales(activeClient, range, request);
       if (request.signal.aborted || generation !== activeGeneration) return;
-      sales = [...byId.values()];
+      sales = loaded;
+      loadedRange = range;
       page = 0;
-      const label = range.from ? dateLabel(range.from) + ' t/m ' + dateLabel(range.to) : 'Alle datums';
-      ui.Status.textContent = label + ' · ' + (SHOWROOMS[range.showroom] || 'Alle showrooms') + ' · ' + sales.length + ' registraties';
+      ui.Status.textContent = rangeLabel(range) + ' · ' + showroomLabel(range.showroom) + ' · ' + sales.length + ' registraties';
       ui.Results.hidden = false;
       renderSummary();
       renderPage();
@@ -299,25 +339,34 @@
     }
   }
 
-  function renderSummary() {
-    const paidSales = sales.filter(sale => !isNonPayment(sale.payment_method));
+  function summaryFor(records) {
+    const paidSales = records.filter(sale => !isNonPayment(sale.payment_method));
     const total = paidSales.reduce((sum, sale) => sum + sale.cents, 0);
-    const byPayment = method => sales.filter(sale => sale.payment_method === method).reduce((sum, sale) => sum + sale.cents, 0);
+    const byPayment = method => records.filter(sale => sale.payment_method === method).reduce((sum, sale) => sum + sale.cents, 0);
     const cards = [['Totaal verkopen', money(total)], ['Aantal verkopen', String(paidSales.length)],
       ['Bancontact', money(byPayment('Bancontact'))], ['Overschrijving', money(byPayment('Overschrijving'))]];
     ['Eigen gebruik', 'Cadeau klant'].forEach(method => {
-      const count = sales.filter(sale => sale.payment_method === method).length;
+      const count = records.filter(sale => sale.payment_method === method).length;
       if (count) cards.push([method, count + ' bon' + (count === 1 ? '' : 'nen')]);
     });
-    const unknown = sales.filter(sale => !sale.payment_method);
+    const unknown = records.filter(sale => !sale.payment_method);
     if (unknown.length) cards.push(['Betaalwijze niet geregistreerd', money(unknown.reduce((sum, sale) => sum + sale.cents, 0))]);
-    ui.Summary.innerHTML = cards.map(([label, value]) => '<div class="pv-stat"><span>' + escapeHtml(label) + '</span><strong>' + escapeHtml(value) + '</strong></div>').join('');
-    ui.MissingPayment.hidden = !unknown.length;
+    return { cards, hasUnknownPayment: unknown.length > 0 };
   }
 
-  function renderPage() {
+  function summaryCards(cards) {
+    return cards.map(([label, value]) => '<div class="pv-stat"><span>' + escapeHtml(label) + '</span><strong>' + escapeHtml(value) + '</strong></div>').join('');
+  }
+
+  function renderSummary() {
+    const { cards, hasUnknownPayment } = summaryFor(sales);
+    ui.Summary.innerHTML = summaryCards(cards);
+    ui.MissingPayment.hidden = !hasUnknownPayment;
+  }
+
+  function saleList(records) {
     let previousDay = '';
-    const content = sales.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(sale => {
+    return records.map(sale => {
       const date = new Date(sale.sold_at);
       const day = dayKey(date);
       const heading = day !== previousDay ? '<h2 class="pv-day">' + escapeHtml(dateLabel(day)) + '</h2>' : '';
@@ -327,7 +376,7 @@
         <td>${escapeHtml(item.product_title)}</td><td class="number">${escapeHtml(item.quantity)}</td>
         <td class="number">${money(Math.round(Number(item.unit_price) * 100))}</td><td class="number">${money(item.cents)}</td>
       </tr>`).join('');
-      return heading + `<article class="pv-sale">
+      return heading + `<article class="pv-sale${sale.items.length <= 8 ? ' pv-sale-compact' : ''}">
         <div class="pv-sale-head"><div class="pv-sale-meta">
           <h3>${escapeHtml(time)} · ${escapeHtml(SHOWROOMS[sale.showroom] || sale.showroom)}</h3>
           <span class="pv-payment ${sale.payment_method ? '' : 'unknown'}">${escapeHtml(sale.payment_method || 'Niet geregistreerd')}</span>
@@ -339,6 +388,10 @@
         <div class="pv-reference">Verkoop ${escapeHtml(sale.id)}</div>
       </article>`;
     }).join('');
+  }
+
+  function renderPage() {
+    const content = saleList(sales.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
     ui.Sales.innerHTML = content || '<p class="pv-note">Geen verkopen gevonden voor deze periode en showroom.</p>';
     const pages = Math.max(1, Math.ceil(sales.length / PAGE_SIZE));
     ui.Pagination.hidden = sales.length <= PAGE_SIZE;
@@ -348,4 +401,109 @@
   }
   ui.Prev.addEventListener('click', () => { if (page > 0) { page--; renderPage(); ui.Status.scrollIntoView(); } });
   ui.Next.addEventListener('click', () => { if ((page + 1) * PAGE_SIZE < sales.length) { page++; renderPage(); ui.Status.scrollIntoView(); } });
+  function clearPrintDocument() {
+    document.body.classList.remove('pv-print-active');
+    ui.PrintRoot.replaceChildren();
+  }
+
+  function closePrintDialog() {
+    printController?.abort();
+    printController = null;
+    if (ui.PrintDialog.open) ui.PrintDialog.close();
+    ui.PrintSubmit.disabled = ui.PrintFrom.disabled = ui.PrintTo.disabled = false;
+  }
+
+  function printStatus(message, isError = false) {
+    ui.PrintStatus.textContent = message;
+    ui.PrintStatus.classList.toggle('error', isError);
+  }
+
+  function sameRange(a, b) {
+    return Boolean(a) && a.from === b.from && a.to === b.to && a.showroom === b.showroom;
+  }
+
+  ui.PrintOpen.addEventListener('click', () => {
+    if (!client || ui.Overview.hidden || ui.PrintDialog.open) return;
+    clearPrintDocument();
+    const today = dayKey(new Date());
+    const monthStart = today.slice(0, 7) + '-01';
+    const monthNext = new Date(monthStart + 'T12:00:00Z');
+    monthNext.setUTCMonth(monthNext.getUTCMonth() + 1);
+    let initialRange = loadedRange;
+    try {
+      initialRange = selectedRange();
+    } catch {
+      // If the screen filter is incomplete, start from the last applied period instead.
+    }
+    ui.PrintFrom.value = initialRange?.from || monthStart;
+    ui.PrintTo.value = initialRange?.to || addDays(monthNext.toISOString().slice(0, 10), -1);
+    printShowroom = ui.Showroom.value;
+    ui.PrintShowroom.textContent = 'Showroom: ' + showroomLabel(printShowroom);
+    printStatus('');
+    ui.PrintDialog.showModal();
+    ui.PrintFrom.focus();
+  });
+  ui.PrintCancel.addEventListener('click', closePrintDialog);
+  ui.PrintDialog.addEventListener('cancel', event => { event.preventDefault(); closePrintDialog(); });
+  ui.PrintFrom.addEventListener('input', () => printStatus(''));
+  ui.PrintTo.addEventListener('input', () => printStatus(''));
+  window.addEventListener('afterprint', clearPrintDocument);
+
+  ui.PrintForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!client || !ui.PrintDialog.open || ui.PrintSubmit.disabled) return;
+    const range = { from: ui.PrintFrom.value, to: ui.PrintTo.value, showroom: printShowroom };
+    if (!validDay(range.from) || !validDay(range.to)) {
+      printStatus('Vul een geldige begin- en einddatum in.', true);
+      return;
+    }
+    if (range.from > range.to) {
+      printStatus('De einddatum moet op of na de begindatum liggen.', true);
+      ui.PrintTo.focus();
+      return;
+    }
+
+    const activeGeneration = generation;
+    const activeClient = client;
+    const request = new AbortController();
+    printController = request;
+    ui.PrintSubmit.disabled = ui.PrintFrom.disabled = ui.PrintTo.disabled = true;
+    printStatus('Afdruk voorbereiden…');
+    try {
+      const records = sameRange(loadedRange, range) ? sales : await fetchSales(activeClient, range, request);
+      if (request.signal.aborted || activeGeneration !== generation || !ui.PrintDialog.open) return;
+      if (!records.length) {
+        printStatus('Geen verkopen gevonden om af te drukken voor deze periode en showroom.');
+        return;
+      }
+      const { cards, hasUnknownPayment } = summaryFor(records);
+      ui.PrintRoot.innerHTML = `<header class="pv-print-header">
+        <p>Sunspa · Kassa</p>
+        <h1>Particuliere verkopen</h1>
+        <p>${escapeHtml(rangeLabel(range))} · ${escapeHtml(showroomLabel(range.showroom))} · ${records.length} registraties</p>
+      </header>
+      <div class="pv-summary">${summaryCards(cards)}</div>
+      ${hasUnknownPayment ? '<p class="pv-note">Bij sommige verkopen is de betaalwijze niet geregistreerd.</p>' : ''}
+      ${saleList(records)}`;
+      closePrintDialog();
+      document.body.classList.add('pv-print-active');
+      try {
+        window.print();
+      } catch {
+        clearPrintDocument();
+        ui.PrintDialog.showModal();
+        printStatus('Het afdrukvenster kon niet worden geopend. Probeer opnieuw.', true);
+      }
+    } catch {
+      if (!request.signal.aborted && activeGeneration === generation && ui.PrintDialog.open) {
+        printStatus('De verkopen konden niet geladen worden. Probeer opnieuw.', true);
+      }
+    } finally {
+      if (printController === request) {
+        printController = null;
+        ui.PrintSubmit.disabled = ui.PrintFrom.disabled = ui.PrintTo.disabled = false;
+      }
+    }
+  });
+
 })();
