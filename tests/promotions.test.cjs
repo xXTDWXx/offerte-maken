@@ -28,10 +28,9 @@ vm.runInContext(read('showroom-models.js'), context);
 vm.runInContext(read('product.js').split('init().catch')[0], context);
 const api = context.window.SunspaPromotions;
 const byId = id => products.find(p => p.id.endsWith('::' + id));
-function configure(product, { inner = 'Silver Marble', cabinet = 'graphite', confirm = false, data = stockData } = {}) {
+function configure(product, { inner = 'Silver Marble', cabinet = 'graphite', data = stockData } = {}) {
   element('spaInnerColor').value = inner;
   element('spaCabinetColor').value = cabinet;
-  element('promoStockConfirmed').checked = confirm;
   context.testData = data;
   context.testProduct = product;
   vm.runInContext('currentProduct = testProduct; selectedVariant = null; productPromoStock = testData;', context);
@@ -46,11 +45,9 @@ for (const p of campaign) {
   assert.ok(offer.stockOnly, p.id);
   if (offer.kind === 'vat') assert.equal(Math.round(p.price / 1.21 * 100) / 100, offer.actionPrice, p.id);
   if (offer.kind === 'half') assert.equal(p.price / 2, offer.actionPrice, p.id);
-  if (offer.manualStock) {
-    configure(p);
-    assert.equal(actual(), p.price, p.id + ' cannot discount unverified stock');
-    assert.ok(!lines().some(line => line.price < 0));
-    configure(p, {confirm: true});
+  if (offer.preconfirmedStock) {
+    configure(p, {data: null});
+    assert.equal(api.stockEligibility(p), true, p.id + ' already-verified campaign stock');
   } else {
     const cabinet = p.id === 'spa::myspa-quebec' ? 'grey' : 'graphite';
     const inner = p.id === 'spa::myspa-double-dutch' ? 'Oceanwave' : 'Silver Marble';
@@ -61,7 +58,8 @@ for (const p of campaign) {
   assert.equal(items[0].price, offer.originalPrice, p.id);
   assert.equal(items[1].price, -offer.discount, p.id);
   assert.equal(Math.round((items[0].price + items[1].price) * 100) / 100, offer.actionPrice, p.id);
-  assert.match(items[1].label, /voorraadmodellen.*31 december/);
+  assert.match(items[1].label, /voorraadmodel.*31 december/);
+  if (p.sale_stock_check === 'tr400-30mm') assert.match(items[1].label, /TR400-voorraadmodel \(30 mm\)/);
   assert.match(html(), offer.kind === 'vat' ? /btw-voordeel/ : /50% korting/);
   const badge = element('badge');
   api.renderBadge(badge, p, api.getCatalogAction(p, stockData));
@@ -98,7 +96,7 @@ for (const [id, amount] of [
 }
 const demos = context.window.SunspaShowroomModels.createProducts(products);
 for (const p of demos) {
-  configure(p,{confirm:true});
+  configure(p,{data:null});
   assert.equal(api.getAction(p), null);
   const items = lines();
   assert.equal(Math.round(items.reduce((sum, line) => sum + line.price, 0) * 100) / 100, p.showroomOffer.total);
@@ -115,7 +113,7 @@ for(const p of campaign) {
   assert.equal(api.getOffer(p, jan),null);
 }
 clock = jan;
-configure(byId('bullfrog-a8l-choice'),{confirm:true});
+configure(byId('bullfrog-a8l-choice'),{data:null});
 assert.equal(actual(),22808.5);
 assert.ok(!lines().some(line => line.price < 0));
 for (const name of ['index.html','category.html','actie.html','product.html']) {
@@ -123,4 +121,7 @@ for (const name of ['index.html','category.html','actie.html','product.html']) {
   assert.ok(html.indexOf('src="promotions.js?') < html.search(/src="(?:app|category|product)\.js/));
   assert.match(html,/data-promo-badge/);
 }
-console.log('PASS: 26 verified campaign prices, exact current inventory, manual gate, date, ordinary IR prices, fixed showroom totals and overlays.');
+for (const name of ['product.html','product.js','app.js','category.js']) {
+  assert.doesNotMatch(read(name),/promoStockConfirmed|promoStockVerify|Voorraad eerst bevestigen/);
+}
+console.log('PASS: 26 campaign prices, preconfirmed offers without a checkbox, exact automatic inventory, expiry, ordinary IR and fixed showroom totals.');

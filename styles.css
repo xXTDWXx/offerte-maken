@@ -2259,7 +2259,7 @@ body {
   box-shadow: 0 2px 9px rgb(15 23 42 / 25%);
   cursor: default;
 }
-.promo-badge[hidden], .promo-stock-control[hidden], .promo-stock-control label[hidden] { display: none; }
+.promo-badge[hidden], .promo-stock-control[hidden] { display: none; }
 .promo-badge svg { width: 21px; height: 21px; }
 .promo-badge[data-promo-kind="half"] { color: #784100; background: #fff1d2; }
 .promo-badge[data-promo-kind="sale"] { color: #165781; background: #edf6ff; }
@@ -2277,8 +2277,6 @@ body {
   line-height: 1.4;
 }
 .promo-stock-control p { margin: 0; }
-.promo-stock-control label { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0 0; }
-.promo-stock-control input { flex: 0 0 auto; margin: 3px 0 0; width: 1rem; height: 1rem; }
 @media (max-width: 600px) {
   .promo-badge { width: 31px; height: 31px; right: 6px; top: -6px; }
   .promo-badge svg { width: 18px; height: 18px; }

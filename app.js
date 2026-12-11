@@ -175,11 +175,9 @@ function productPriceHtml(p) {
 
   return `
     <span class="price-action-label">${escapeHtml(productActionLabel(p))}</span>
-    ${action.manualStock ? '' : `<span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>`}
+    <span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>
     <span class="price-current">${escapeHtml(euro(action.actionPrice))}</span>
-    <span class="price-action-note">${action.manualStock
-      ? escapeHtml(window.SunspaI18n?.isFrench?.() ? 'Stock à confirmer' : 'Voorraad eerst bevestigen')
-      : escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
+    <span class="price-action-note">${escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
     <span class="price-action-note">${escapeHtml(productActionConditions(p))}</span>
   `;
 }

@@ -15,18 +15,19 @@
       originalPrice,
       actionPrice,
       stockOnly: product.sale_stock_only === true,
-      manualStock: product.sale_stock_check === 'manual' || product.sale_stock_check === 'tr400-30mm',
+      preconfirmedStock: product.sale_stock_check === 'manual' || product.sale_stock_check === 'tr400-30mm',
       kind: product.sale_kind || 'sale',
       endsAt: product.sale_campaign === 'zorgeloos-2026' ? CAMPAIGN_END : null,
       discount: Math.round((originalPrice - actionPrice) * 100) / 100
     };
   }
 
-  function stockEligibility(product, { stockData, selectExact = false, inner, cabinet, confirmed = false } = {}) {
+  function stockEligibility(product, { stockData, selectExact = false, inner, cabinet } = {}) {
     const offer = getOffer(product);
     if (!offer) return false;
     if (!offer.stockOnly) return true;
-    if (offer.manualStock) return confirmed === true ? true : null;
+    // Already verified for this campaign. No per-quote confirmation is required.
+    if (offer.preconfirmedStock) return true;
     const stock = window.SunspaStockStatus;
     if (!stock?.isFresh?.(stockData)) return null;
 
@@ -54,8 +55,7 @@
   }
 
   function getCatalogAction(product, stockData) {
-    const offer = getOffer(product);
-    return offer?.manualStock ? offer : getAction(product, { stockData });
+    return getAction(product, { stockData });
   }
 
   function price(product, stockData) {
@@ -72,7 +72,9 @@
   function conditions(product) {
     const offer = getOffer(product);
     if (!offer?.stockOnly) return '';
-    const base = french() ? 'Uniquement sur les modèles en stock.' : 'Alleen geldig op voorraadmodellen.';
+    const base = product.sale_stock_check === 'tr400-30mm'
+      ? (french() ? 'Uniquement sur le modèle TR400 (30 mm) en stock.' : 'Alleen geldig op het TR400-voorraadmodel (30 mm).')
+      : (french() ? 'Uniquement sur les modèles en stock.' : 'Alleen geldig op voorraadmodellen.');
     if (!offer.endsAt) return base;
     return base + (french() ? ' Jusqu’au 31 décembre 2026 inclus.' : ' T/m 31 december 2026.');
   }
