@@ -1,7 +1,7 @@
 // Sunspa catalogus - overzichtspagina
 // Klik op een product gaat naar product.html?id=PRODUCT_ID
 
-const PRODUCTS_URL = new URL('products.json?v=nl-20261203', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=voorraad-20261211', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 
 // --- Catalog refs
@@ -149,11 +149,11 @@ function getMerk(p) {
 }
 
 function getProductAction(product) {
-  return window.SunspaPromotions?.getAction(product) || null;
+  return window.SunspaPromotions?.getCatalogAction(product, spaStockData) || null;
 }
 
-function productActionLabel() {
-  return window.SunspaPromotions?.label() || 'Actieprijs';
+function productActionLabel(product) {
+  return window.SunspaPromotions?.label(product) || 'Actieprijs';
 }
 
 function productActionConditions(product) {
@@ -175,9 +175,11 @@ function productPriceHtml(p) {
 
   return `
     <span class="price-action-label">${escapeHtml(productActionLabel(p))}</span>
-    <span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>
+    ${action.manualStock ? '' : `<span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>`}
     <span class="price-current">${escapeHtml(euro(action.actionPrice))}</span>
-    <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(action.discount))}</span>
+    <span class="price-action-note">${action.manualStock
+      ? escapeHtml(window.SunspaI18n?.isFrench?.() ? 'Stock à confirmer' : 'Voorraad eerst bevestigen')
+      : escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
     <span class="price-action-note">${escapeHtml(productActionConditions(p))}</span>
   `;
 }
@@ -397,9 +399,9 @@ function applyFilters() {
   });
 
   if (sort === 'priceAsc') {
-    filtered.sort((a, b) => window.SunspaPromotions.price(a) - window.SunspaPromotions.price(b));
+    filtered.sort((a, b) => window.SunspaPromotions.price(a, spaStockData) - window.SunspaPromotions.price(b, spaStockData));
   } else if (sort === 'priceDesc') {
-    filtered.sort((a, b) => window.SunspaPromotions.price(b) - window.SunspaPromotions.price(a));
+    filtered.sort((a, b) => window.SunspaPromotions.price(b, spaStockData) - window.SunspaPromotions.price(a, spaStockData));
   } else if (sort === 'titleAsc') {
     filtered.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'nl'));
   }
@@ -464,6 +466,9 @@ if (showroomBadge) {
     if (badge) badge.textContent = (p.type || '').toUpperCase();
     if (title) title.textContent = p.title || '';
     if (price) price.innerHTML = productPriceHtml(p);
+    const promoBadge = node.querySelector('[data-promo-badge]');
+    window.SunspaPromotions?.renderBadge(promoBadge, p, getProductAction(p));
+    if (card && promoBadge) card.classList.toggle('card--promotion', !promoBadge.hidden);
     if (specs) specs.innerHTML = p._topSpecs || topSpecs(p);
 
     if (cardLink) {

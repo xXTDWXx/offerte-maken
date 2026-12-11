@@ -2348,6 +2348,8 @@
       "price": 7250,
       "sale_price": 5991.74,
       "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
       "bullets": [],
       "specs": [
         {
@@ -2882,6 +2884,8 @@
       "price": 7750,
       "sale_price": 6404.96,
       "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
       "bullets": [],
       "specs": [
         {
@@ -3526,6 +3530,8 @@
       "price": 8695,
       "sale_price": 7185.95,
       "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
       "bullets": [],
       "specs": [
         {
@@ -6659,8 +6665,7 @@
       "title": "Full Spectrum Exclusive 9101C",
       "url": "https://www.sunspabenelux.be/p/full-spectrum-exclusive-9101c/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/08/Full-spectrum-exclusive-9101C-1-1-1024x1024.jpg",
-      "price": 1495,
-      "sale_price": 1145,
+      "price": 1145,
       "bullets": [],
       "specs": [
         {
@@ -6737,8 +6742,7 @@
       "showroom": ["Brugge", "Lievegem"],
       "url": "https://www.sunspabenelux.be/p/sauna-full-spectrum-black-front-9101c/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2024/11/Sauna-Full-Spectrum-Black-Front-9101C-1.webp",
-      "price": 1495,
-      "sale_price": 1145,
+      "price": 1145,
       "bullets": [],
       "specs": [
         {
@@ -7592,6 +7596,11 @@
       "url": "https://www.sunspabenelux.be/p/sumum-hemlock-3-persoons-infrarood-sauna/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2024/11/Sumum-Hemlock-2-persoons-Infrarood-sauna.webp",
       "price": 6250,
+      "sale_price": 5165.29,
+      "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
+      "sale_stock_code": "SA0815",
       "bullets": [],
       "specs": [
         {
@@ -8360,6 +8369,10 @@
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-650x650.jpg","label":"Traditionele Combi sauna"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-zijkant.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-zijkant-650x650.jpg","label":"Traditionele Combi sauna – zijaanzicht"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-1-650x650.jpg","label":"Traditionele Combi sauna – foto 1"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-2.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-2-650x650.jpg","label":"Traditionele Combi sauna – foto 2"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-3.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-3-650x650.jpg","label":"Traditionele Combi sauna – foto 3"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-4.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2022/07/Traditionele-combi-sauna-4-650x650.jpg","label":"Traditionele Combi sauna – foto 4"}],
       "price": 6500,
       "sale_price": 3250,
+      "sale_stock_only": true,
+      "sale_kind": "half",
+      "sale_campaign": "zorgeloos-2026",
+      "sale_stock_code": "SA0185",
       "bullets": [],
       "specs": [
         {
@@ -8657,6 +8670,11 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2022/11/barrelsauna-tr170-half-glas-650x650.jpg",
       "secondary_image": "images/barrels/Barrelsauna-170-cm-half-glas.webp",
       "price": 4195,
+      "sale_price": 3466.94,
+      "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
+      "sale_stock_code": "SA0031",
       "bullets": [],
       "specs": [
         {
@@ -10304,6 +10322,11 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-cabine.webp",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-Cabine-Cedar-Outdoor-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-Cabine-Cedar-Outdoor-1-650x650.jpg","label":"Sauna Cabine Cedar Outdoor"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-cabine-vooraanzicht.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-cabine-vooraanzicht-650x650.jpg","label":"Sauna Cabine Cedar Outdoor – vooraanzicht"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/sauna-cabine-thuis.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/sauna-cabine-thuis-650x650.webp","label":"Sauna Cabine Cedar Outdoor – in de tuin"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-cabine-binnenkant-indeling.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Sauna-cabine-binnenkant-indeling-650x650.jpg","label":"Sauna Cabine Cedar Outdoor – binnenkant"}],
       "price": 7950,
+      "sale_price": 6570.25,
+      "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
+      "sale_stock_check": "manual",
       "bullets": [],
       "specs": [
         {
@@ -10332,6 +10355,11 @@
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2023/09/barrelsauna-tr400-650x650.jpg",
       "secondary_image": "images/barrels/Barrelsauna-TR400.webp",
       "price": 8395,
+      "sale_price": 6938.02,
+      "sale_stock_only": true,
+      "sale_kind": "vat",
+      "sale_campaign": "zorgeloos-2026",
+      "sale_stock_check": "tr400-30mm",
       "bullets": [],
       "specs": [
         {
@@ -14927,6 +14955,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a6l-select-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a6l-select.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a6l-select-650x650.webp","label":"a6l select"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A6L-Choice_3pt-Snow_Coastal.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A6L-Choice_3pt-Snow_Coastal.png-650x423.jpg","label":"A6L-Choice_3pt-Snow_Coastal.png"}],
     "price": 15669.5,
+    "sale_price": 12950,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "6 zitplaatsen" },
@@ -14962,6 +14995,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a5l-luxury-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-luxury.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-luxury-650x650.webp","label":"a5l luxury"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-select.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-select-650x650.jpg","label":"a5l-select"}],
     "price": 15660,
+    "sale_price": 12942.15,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "3 zitplaatsen" },
@@ -14997,6 +15035,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a6l-select-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a6l-select.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a6l-select-650x650.webp","label":"a6l select"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A6L-Choice_3pt-Snow_Coastal.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A6L-Choice_3pt-Snow_Coastal.png-650x423.jpg","label":"A6L-Choice_3pt-Snow_Coastal.png"}],
     "price": 17415,
+    "sale_price": 14392.56,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "6 zitplaatsen" },
@@ -15032,6 +15075,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/A5L_Top-Down-582x582.jpg",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A5L_Top-Down.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A5L_Top-Down-650x650.jpg","label":"A5L TOP DOWN"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-select.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a5l-select-650x650.jpg","label":"a5l-select"}],
     "price": 18089,
+    "sale_price": 14949.59,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "3 zitplaatsen" },
@@ -15064,6 +15112,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/A6L_2-Pump_Top-Down-582x582.jpg",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A6L_2-Pump_Top-Down.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A6L_2-Pump_Top-Down-650x650.jpg","label":"A6L-TOP-VIEW"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A6L-Select_3pt-Mist_Timber-1536x864.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A6L-Select_3pt-Mist_Timber-1536x864.png-650x650.jpg","label":"A6L-Select_3pt-Mist_Timber-1536\u0026#215;864.png"}],
     "price": 19541,
+    "sale_price": 16149.59,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "6 zitplaatsen" },
@@ -15101,6 +15154,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a7l-choice-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7l-choice.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7l-choice-650x650.webp","label":"a7l choice"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png-650x650.jpg","label":"A7L-Choice_3pt-Snow_Coastal-2048\u0026#215;1152.png"}],
     "price": 19783,
+    "sale_price": 16349.59,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15137,6 +15195,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a7d-select-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7d-select.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7d-select-650x650.webp","label":"a7d select"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png-650x650.jpg","label":"A7L-Choice_3pt-Snow_Coastal-2048\u0026#215;1152.png"}],
     "price": 19783,
+    "sale_price": 16349.59,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15173,6 +15236,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a7l-choice-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7l-choice.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7l-choice-650x650.webp","label":"a7l choice"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png-650x650.jpg","label":"A7L-Choice_3pt-Snow_Coastal-2048\u0026#215;1152.png"}],
     "price": 21529,
+    "sale_price": 17792.56,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15209,6 +15277,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a7d-select-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7d-select.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a7d-select-650x650.webp","label":"a7d select"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/A7L-Choice_3pt-Snow_Coastal-2048x1152.png-650x650.jpg","label":"A7L-Choice_3pt-Snow_Coastal-2048\u0026#215;1152.png"}],
     "price": 21529,
+    "sale_price": 17792.56,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15244,6 +15317,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a8l-choice-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a8l-choice.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a8l-choice-650x650.webp","label":"a8l choice"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A8L_Choice_3pt-Almond_Coastal-scaled-1536x1024-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A8L_Choice_3pt-Almond_Coastal-scaled-1536x1024-1-650x650.jpg","label":"A8L_Choice_3pt-Almond_Coastal-scaled-1536\u0026#215;1024"}],
     "price": 22808.5,
+    "sale_price": 18850,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "8 zitplaatsen" },
@@ -15280,6 +15358,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/A7D_Top-Down-582x582.jpg",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7D_Top-Down.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7D_Top-Down-650x650.jpg","label":"Bullfrog Spa A7D"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7D-Select_3pt-Mist_Timber-1536x864.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7D-Select_3pt-Mist_Timber-1536x864.png-650x650.jpg","label":"A7D-Select_3pt-Mist_Timber-1536\u0026#215;864.png"}],
     "price": 23958,
+    "sale_price": 19800,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15315,6 +15398,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/A7L_Top-Down-scaled-582x582.png",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7L_Top-Down-scaled.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7L_Top-Down-scaled-650x650.png","label":"A7L-TOP-DOWN"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7L-Select_3pt-Mist_Timber-650x650-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A7L-Select_3pt-Mist_Timber-650x650-1.jpg","label":"A7L-Select_3pt-Mist_Timber-650\u0026#215;650"}],
     "price": 23958,
+    "sale_price": 19800,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15350,6 +15438,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/07/a8l-choice-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a8l-choice.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/07/a8l-choice-650x650.webp","label":"a8l choice"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A8L_Choice_3pt-Almond_Coastal-scaled-1536x1024-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/A8L_Choice_3pt-Almond_Coastal-scaled-1536x1024-1-650x650.jpg","label":"A8L_Choice_3pt-Almond_Coastal-scaled-1536\u0026#215;1024"}],
     "price": 24554,
+    "sale_price": 20292.56,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "8 zitplaatsen" },
@@ -15493,6 +15586,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/M7-Bullfrog-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/M7-Bullfrog.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/M7-Bullfrog-650x650.webp","label":"M7 Bullfrog"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Image_Consumer_M7_3PT_Shoreline-Solitude-scaled-650x650-1.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/Image_Consumer_M7_3PT_Shoreline-Solitude-scaled-650x650-1.jpg","label":"Image_Consumer_M7_3PT_Shoreline-Solitude-scaled-650\u0026#215;650"}],
     "price": 27225,
+    "sale_price": 22500,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "9 zitplaatsen" },
@@ -15528,6 +15626,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/bullfrog-m8-kuip-582x656.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/bullfrog-m8-kuip.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/bullfrog-m8-kuip-650x650.webp","label":"Bullfrog Spa A7L"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/M8_Whitewash-Ash.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/M8_Whitewash-Ash.png-650x650.jpg","label":"M8_Whitewash-Ash.png"}],
     "price": 29282,
+    "sale_price": 24200,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "7 zitplaatsen" },
@@ -15601,6 +15704,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/STIL5-Bullfrog-scaled-582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL5-Bullfrog-scaled.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL5-Bullfrog-scaled-650x650.webp","label":"STIL5 Bullfrog"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL5-3pt.png.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL5-3pt.png.jpg","label":"STIL5-3pt.png"}],
     "price": 17242.5,
+    "sale_price": 14250,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "4 zitplaatsen" },
@@ -15633,6 +15741,11 @@
     "image": "https://www.sunspabenelux.nl/wp-content/uploads/2025/06/STIL7-top--582x582.webp",
     "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL7-top-.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL7-top--650x650.webp","label":"STIL7-top"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL7-sideview.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2025/06/STIL7-sideview-650x650.jpg","label":"STIL7-sideview"}],
     "price": 19965,
+    "sale_price": 16500,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Zitplaatsen", "value": "6 zitplaatsen" },
@@ -15687,9 +15800,14 @@
     "merk": "Sunspa Sauna",
     "title": "Lucca Finse Sauna Cabine",
     "url": "https://www.sunspabenelux.be/p/lucca-finse-sauna-cabine/",
-    "image": "https://www.sunspabenelux.nl/wp-content/uploads/2026/05/Lucca-Finse-Sauna-Cabine.jpg",
-    "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/Lucca-Finse-Sauna-Cabine.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/Lucca-Finse-Sauna-Cabine-650x650.jpg","label":"Lucca Finse Sauna Cabine"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-2.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-2-650x650.png","label":"Lucca Finse Sauna Cabine – binnenkant"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-650x650.png","label":"Lucca Finse Sauna Cabine – interieurdetail"}],
+    "image": "images/lucca-finse-sauna-cabine.jpg",
+    "gallery_images": [{"src":"images/lucca-finse-sauna-cabine.jpg","thumbnail":"images/lucca-finse-sauna-cabine.jpg","label":"Lucca Finse Sauna Cabine"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-2.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-2-650x650.png","label":"Lucca Finse Sauna Cabine – binnenkant"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/05/lucca-binnenkant-650x650.png","label":"Lucca Finse Sauna Cabine – interieurdetail"}],
     "price": 4995,
+    "sale_price": 4128.1,
+    "sale_stock_only": true,
+    "sale_kind": "vat",
+    "sale_campaign": "zorgeloos-2026",
+    "sale_stock_check": "manual",
     "bullets": [],
     "specs": [
       { "label": "Aantal personen", "value": "2 personen" },

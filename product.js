@@ -1,4 +1,4 @@
-const PRODUCTS_URL = new URL('products.json?v=nl-20261203', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=voorraad-20261211', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 const ELECTRICAL_SCHEMA_URL = new URL('stroom.html', document.baseURI).toString();
 
@@ -35,6 +35,7 @@ const customerCity = document.getElementById('customerCity');
 const customerPhone = document.getElementById('customerPhone');
 
 let currentProduct = null;
+let productPromoStock = null;
 let selectedVariant = null;
 let currentOverkappingScreenOptions = [];
 let optionHandlersWired = false;
@@ -135,12 +136,44 @@ function wireProductLayoutResize() {
   window.addEventListener('resize', scheduleProductConfiguratorHeightSync);
 }
 
-function getProductAction(product) {
-  return window.SunspaPromotions?.getAction(product) || null;
+function getProductAction(product, basePrice = Number(product?.price || 0)) {
+  if (!product || Number(product.price) !== Number(basePrice)) return null;
+  return window.SunspaPromotions?.getAction(product, {
+    stockData: productPromoStock,
+    selectExact: hasSpaColorOptions(product.type),
+    inner: $('spaInnerColor')?.value,
+    cabinet: $('spaCabinetColor')?.value,
+    confirmed: $('promoStockConfirmed')?.checked === true
+  }) || null;
 }
 
-function productActionLabel() {
-  return window.SunspaPromotions?.label() || 'Actieprijs';
+function productActionLabel(product) {
+  return window.SunspaPromotions?.label(product) || 'Actieprijs';
+}
+
+function syncPromotionStockControl(product, basePrice) {
+  const box = $('promoStockControl');
+  const offer = window.SunspaPromotions?.getOffer(product);
+  const action = getProductAction(product, basePrice);
+  const isFr = window.SunspaI18n?.isFrench?.() === true;
+  const show = Boolean(offer?.stockOnly && !action);
+  const badgeAction = action || (show && offer.manualStock ? offer : null);
+  window.SunspaPromotions?.renderBadge(document.querySelector('.product-image-frame [data-promo-badge]'), product, badgeAction);
+  if (!box) return;
+  // Leave the confirmation reversible after the price is applied.
+  box.hidden = !show && !Boolean(offer?.manualStock && action);
+  const verify = $('promoStockVerify');
+  if (verify) verify.hidden = !offer?.manualStock;
+  const text = $('promoStockText');
+  if (text) text.textContent = action
+    ? (isFr ? 'Stock confirmé pour ce devis.' : 'Voorraad bevestigd voor deze offerte.')
+    : [productActionLabel(product), productActionConditions(product),
+      isFr ? 'Le devis affiche le tarif normal tant que le stock de cette version n’est pas confirmé.'
+        : 'De offerte toont de gewone prijs zolang deze uitvoering niet als voorraad is bevestigd.'].join(' ');
+  const caption = $('promoStockVerifyText');
+  if (caption) caption.textContent = product?.sale_stock_check === 'tr400-30mm'
+    ? (isFr ? 'Je confirme le stock du TR400 (30 mm).' : 'Ik bevestig dat dit de TR400 (30 mm) uit voorraad is.')
+    : (isFr ? 'Je confirme que cette version exacte est en stock.' : 'Ik heb gecontroleerd dat deze exacte uitvoering op voorraad is.');
 }
 
 function productActionConditions(product) {
@@ -309,6 +342,7 @@ function syncProductPriceDisplay() {
   if (productPrice) {
     productPrice.innerHTML = `<span class="price-prefix">Prijs:</span> ${getCurrentProductPriceHtml()}`;
   }
+  syncPromotionStockControl(currentProduct, getCurrentProductBasePriceValue());
 }
 
 function escapeHtml(s) {
@@ -367,8 +401,10 @@ function wireSpaColorSwatches() {
     const select = $(id);
     if (!select) return;
     select.addEventListener('change', () => {
+      if ($('promoStockConfirmed')) $('promoStockConfirmed').checked = false;
       updateSpaColorSwatches();
       updateSpaStockDelivery();
+      updateOptionUI();
     });
   });
 }
@@ -3216,7 +3252,11 @@ async function printOfferte({ autoPrint = true } = {}) {
   const btw = totalIncl - subtotal;
 
   const today = new Date();
-  const validUntil = addDays(today, 14);
+  const actionEnd = getProductAction(productForOffer, getCurrentProductBasePriceValue())?.endsAt;
+  // A printed 14-day offer must not promise a campaign past its last day.
+  const defaultValidity = addDays(today, 14);
+  const validUntil = actionEnd && actionEnd <= defaultValidity.getTime()
+    ? new Date(actionEnd - 1) : defaultValidity;
   const offerNumber = `OFF-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
 
   const rows = lines.map((line, index) => `
@@ -4685,6 +4725,11 @@ async function printOfferte({ autoPrint = true } = {}) {
 
 function renderProduct(p) {
   currentProduct = p;
+  const confirmStock = $('promoStockConfirmed');
+  if (confirmStock) {
+    confirmStock.checked = false;
+    confirmStock.onchange = updateOptionUI;
+  }
   const soldStamp = document.querySelector('.product-image-frame .sold-stamp');
   if (soldStamp) soldStamp.hidden = !p.showroomOffer?.sold;
   SAUNA_ACCESSORIES.forEach(({ id }) => { if ($(id)) $(id).checked = false; });
@@ -4837,6 +4882,8 @@ init().catch(e => {
 });
 
 window.SunspaStockStatus.subscribe(stockData => {
+  productPromoStock = stockData;
+  if (currentProduct) updateOptionUI();
   const wrap = $('spaStockDelivery');
   if (!currentProduct || currentProduct.showroomOffer || !wrap) return;
   if (!hasSpaColorOptions(currentProduct.type) && !isSaunaStockProduct(currentProduct)) return;

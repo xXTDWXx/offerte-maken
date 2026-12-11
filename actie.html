@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Showroommodellen | Sunspa Catalogus</title>
-  <link rel="stylesheet" href="styles.css?v=sold-20261203" />
+  <link rel="stylesheet" href="styles.css?v=voorraad-20261211" />
   <link rel="stylesheet" href="showroom-menu.css?v=showroom-20260911" />
 </head>
 
@@ -41,6 +41,7 @@
             <a href="hottub.html" class="category-link">Hottub</a>
             <a href="category.html?type=overkappingen" class="category-link" data-category-link="overkappingen">Overkappingen</a>
             <a href="category.html?showroom=all" class="category-link">In de showroom</a>
+            <a href="category.html?acties=1" class="category-link menu-campaign" data-campaign-link>Acties</a>
             <a href="actie.html" class="category-link menu-showroom-models">SHOWROOMMODELLEN</a>
           </div>
         </nav>
@@ -117,6 +118,7 @@
 
   <template id="cardTpl">
     <article class="card">
+      <span class="promo-badge" data-promo-badge role="img" hidden></span>
       <button class="card-link" type="button" data-open>
         <div class="card-imgwrap">
           <span class="sold-stamp" hidden>VERKOCHT</span>
@@ -140,7 +142,7 @@
   <script src="mobile-menu.js"></script>
   <script src="stock-status.js?v=sauna-stock-20261026"></script>
   <script src="showroom-models.js?v=sold-20261203"></script>
-  <script src="promotions.js?v=nl-20261203"></script>
-  <script src="category.js?v=sold-20261203"></script>
+  <script src="promotions.js?v=voorraad-20261211"></script>
+  <script src="category.js?v=voorraad-20261211"></script>
 </body>
 </html>

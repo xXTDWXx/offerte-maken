@@ -2239,3 +2239,50 @@ body {
 .product-image-frame .sold-stamp {
   font-size: clamp(2rem, 5vw, 4.5rem);
 }
+
+/* Product campaign badge: a small reaction-style overlay over the corner. */
+.card.card--promotion { position: relative; overflow: visible; }
+.promo-badge {
+  position: absolute;
+  top: -8px;
+  right: 7px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #962335;
+  background: #fff3f3;
+  box-shadow: 0 2px 9px rgb(15 23 42 / 25%);
+  cursor: default;
+}
+.promo-badge[hidden], .promo-stock-control[hidden], .promo-stock-control label[hidden] { display: none; }
+.promo-badge svg { width: 21px; height: 21px; }
+.promo-badge[data-promo-kind="half"] { color: #784100; background: #fff1d2; }
+.promo-badge[data-promo-kind="sale"] { color: #165781; background: #edf6ff; }
+.promo-badge[data-promo-kind="showroom"] { color: #0e6558; background: #e7fbf5; }
+.card--promotion .stock-dot { top: 37px; }
+.product-image-frame .promo-badge { top: 9px; right: 9px; width: 42px; height: 42px; }
+.promo-stock-control {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #dce5ee;
+  border-radius: 12px;
+  color: #243f55;
+  background: #f4f8fc;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.promo-stock-control p { margin: 0; }
+.promo-stock-control label { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0 0; }
+.promo-stock-control input { flex: 0 0 auto; margin: 3px 0 0; width: 1rem; height: 1rem; }
+@media (max-width: 600px) {
+  .promo-badge { width: 31px; height: 31px; right: 6px; top: -6px; }
+  .promo-badge svg { width: 18px; height: 18px; }
+  .card--promotion .stock-dot { top: 30px; }
+}
+.category-link.menu-campaign { font-weight: 750; color: #962335; }
+.category-link.menu-campaign[aria-current="page"] { background: #fff3f3; }

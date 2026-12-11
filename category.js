@@ -1,5 +1,5 @@
 const SHOWROOM_MODELS_PAGE = document.body.hasAttribute('data-showroom-models');
-const PRODUCTS_URL = new URL('products.json?v=nl-20261203', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=voorraad-20261211', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 
 const elGrid = document.getElementById('grid');
@@ -97,11 +97,11 @@ function getMerk(p) {
 }
 
 function getProductAction(product) {
-  return window.SunspaPromotions?.getAction(product) || null;
+  return window.SunspaPromotions?.getCatalogAction(product, spaStockData) || null;
 }
 
-function productActionLabel() {
-  return window.SunspaPromotions?.label() || 'Actieprijs';
+function productActionLabel(product) {
+  return window.SunspaPromotions?.label(product) || 'Actieprijs';
 }
 
 function productActionConditions(product) {
@@ -130,9 +130,11 @@ function productPriceHtml(p) {
 
   return `
     <span class="price-action-label">${escapeHtml(productActionLabel(p))}</span>
-    <span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>
+    ${action.manualStock ? '' : `<span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>`}
     <span class="price-current">${escapeHtml(euro(action.actionPrice))}</span>
-    <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(action.discount))}</span>
+    <span class="price-action-note">${action.manualStock
+      ? escapeHtml(window.SunspaI18n?.isFrench?.() ? 'Stock à confirmer' : 'Voorraad eerst bevestigen')
+      : escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
     <span class="price-action-note">${escapeHtml(productActionConditions(p))}</span>
   `;
 }
@@ -223,6 +225,10 @@ function scheduleFilterProducts() {
 
 function getParams() {
   return new URLSearchParams(window.location.search);
+}
+
+function isCampaignPage() {
+  return !SHOWROOM_MODELS_PAGE && getParams().get('acties') === '1';
 }
 
 function getTypeFromUrl() {
@@ -357,6 +363,7 @@ function updateUrlFromFilters() {
   }
 
   if (currentType) params.set('type', currentType);
+  if (isCampaignPage()) params.set('acties', '1');
   if (brand && !search) params.set('merk', brand);
   if (search) params.set('zoek', search);
 
@@ -374,9 +381,9 @@ function sortProducts(items) {
   const sort = sortFilter?.value || 'relevance';
 
   if (sort === 'priceAsc') {
-    items.sort((a, b) => window.SunspaPromotions.price(a) - window.SunspaPromotions.price(b));
+    items.sort((a, b) => window.SunspaPromotions.price(a, spaStockData) - window.SunspaPromotions.price(b, spaStockData));
   } else if (sort === 'priceDesc') {
-    items.sort((a, b) => window.SunspaPromotions.price(b) - window.SunspaPromotions.price(a));
+    items.sort((a, b) => window.SunspaPromotions.price(b, spaStockData) - window.SunspaPromotions.price(a, spaStockData));
   } else if (sort === 'titleAsc') {
     items.sort((a, b) => normalize(a.title).localeCompare(normalize(b.title)));
   }
@@ -454,6 +461,9 @@ if (showroomBadge) {
     if (badge) badge.textContent = (p.type || '').toUpperCase();
     if (title) title.textContent = p.title || '';
     if (price) price.innerHTML = productPriceHtml(p);
+    const promoBadge = node.querySelector('[data-promo-badge]');
+    window.SunspaPromotions?.renderBadge(promoBadge, p, getProductAction(p));
+    if (card && promoBadge) card.classList.toggle('card--promotion', !promoBadge.hidden);
     if (specs) specs.innerHTML = p._topSpecs || topSpecs(p);
 
     if (cardLink) {
@@ -517,7 +527,9 @@ function filterProducts() {
   const selectedShowroom = getShowroomFromUrl();
   const isGlobalSearch = Boolean(searchNorm);
 
+  const campaign = isCampaignPage();
   filtered = products.filter(p => {
+    if (campaign && (p.sale_campaign !== 'zorgeloos-2026' || !getProductAction(p))) return false;
     const matchType = isGlobalSearch || productMatchesType(p, currentType);
 
     const matchBrand =
@@ -545,7 +557,9 @@ function filterProducts() {
   filtered = sortProducts([...filtered]);
 
   if (pageTitle) {
-    pageTitle.textContent = SHOWROOM_MODELS_PAGE ? 'SHOWROOMMODELLEN' : (isGlobalSearch ? 'Zoeken' : getCategoryTitle(currentType));
+    pageTitle.textContent = SHOWROOM_MODELS_PAGE ? 'SHOWROOMMODELLEN'
+      : campaign ? (window.SunspaI18n?.isFrench?.() ? 'Offres en stock' : 'Zorgeloos Genieten · voorraadacties')
+      : (isGlobalSearch ? 'Zoeken' : getCategoryTitle(currentType));
   }
 
   updateUrlFromFilters();
@@ -588,6 +602,7 @@ async function init() {
   }
 
   markActiveMenu(currentType);
+  if (isCampaignPage()) document.querySelector('[data-campaign-link]')?.setAttribute('aria-current', 'page');
   setupFilterVisibility();
 
   const [loadedProducts, stockData] = await Promise.all([
