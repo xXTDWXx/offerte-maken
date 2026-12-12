@@ -154,6 +154,51 @@ body {
   font-size: 13px;
 }
 
+.kassa-search {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 640px;
+}
+.kassa-search label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kassa-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #94a8ba;
+  border-radius: 8px;
+  color: #18364f;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+.kassa-search input::-webkit-search-cancel-button { display: none; }
+.kassa-search-clear {
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+.kassa-search :focus-visible {
+  outline: 2px solid #185a85;
+  outline-offset: 2px;
+}
+.kassa-search-status {
+  min-height: 1.25em;
+  margin: 0 14px;
+  color: #41576a;
+  font-size: 14px;
+}
+.kassa-search-clear[hidden], .kassa-search-status[hidden] { display: none; }
+
 .grid-products {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -563,7 +608,7 @@ body {
 }
 
 @media (max-width: 420px) {
-  .grid-products { grid-template-columns: 1fr; }
+  .grid-products { grid-template-columns: 1fr; padding-bottom: 215px; }
   .kassa-header, .total-bar { align-items: stretch; }
   .total-actions, .total-actions .btn { width: 100%; }
 }
@@ -600,6 +645,11 @@ body {
       <button class="btn" type="button" id="changeShowroomBtn">Andere showroom</button>
       <button class="btn btn-primary" type="button" id="pvOpenBtn">PV overzicht</button>
     </div>
+    <div class="kassa-search" role="search" aria-label="Producten in de kassa">
+      <label for="kassaSearch">Zoek een product</label>
+      <input id="kassaSearch" type="search" placeholder="Zoek een product…" autocomplete="off" aria-controls="grid" />
+      <button class="btn kassa-search-clear" id="kassaSearchClear" type="button" aria-label="Zoekopdracht wissen" hidden>Wissen</button>
+    </div>
   </header>
 
   <div class="status-line" id="statusLine">Voorraad laden...</div>
@@ -612,6 +662,7 @@ body {
     <button class="kassa-filter-btn" type="button" data-product-filter="spa-line">Spa Line</button>
     <button class="kassa-filter-btn" type="button" data-product-filter="easy-water">Easy Water</button>
   </div>
+  <p class="kassa-search-status" id="kassaSearchStatus" role="status" hidden></p>
   <div class="grid-products" id="grid"></div>
 
   <div class="total-bar">
@@ -719,7 +770,7 @@ body {
 
 <script src="i18n.js?v=fr-20260621c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kassa-stock.js?v=gebruik-cadeau-20261106"></script>
+<script src="kassa-stock.js?v=zoekbalk-20261212"></script>
 <script src="kassa-pv.js?v=pv-afdrukken-20261211"></script>
 </body>
 </html>

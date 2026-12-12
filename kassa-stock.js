@@ -45,6 +45,9 @@ const els = {
   gate: document.getElementById('showroomGate'),
   app: document.getElementById('kassaApp'),
   grid: document.getElementById('grid'),
+  productSearch: document.getElementById('kassaSearch'),
+  productSearchClear: document.getElementById('kassaSearchClear'),
+  productSearchStatus: document.getElementById('kassaSearchStatus'),
   total: document.getElementById('total'),
   status: document.getElementById('statusLine'),
   showroomBadge: document.getElementById('showroomBadge'),
@@ -103,6 +106,7 @@ function bindEvents() {
     currentShowroom = null;
     localStorage.removeItem(STORAGE_KEYS.showroom);
     cart = {};
+    if (els.productSearch) els.productSearch.value = '';
     els.app.hidden = true;
     els.gate.hidden = false;
   });
@@ -124,6 +128,15 @@ function bindEvents() {
   document.querySelectorAll('[data-product-filter]').forEach(button => {
     button.addEventListener('click', () => setProductFilter(button.dataset.productFilter));
   });
+
+  els.productSearch?.addEventListener('input', render);
+  els.productSearch?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && els.productSearch.value) {
+      event.preventDefault();
+      clearProductSearch();
+    }
+  });
+  els.productSearchClear?.addEventListener('click', clearProductSearch);
 
   els.adminLoginBtn?.addEventListener('click', adminLogin);
   els.adminPassword?.addEventListener('keydown', event => {
@@ -382,7 +395,30 @@ function getShowroomProducts() {
 }
 
 function getVisibleProducts() {
-  return getShowroomProducts().filter(product => matchesProductFilter(product, activeProductFilter));
+  const search = normalizeProductSearch(els.productSearch?.value);
+  const tokens = search.split(/\s+/).filter(Boolean);
+  return getShowroomProducts().filter(product => {
+    if (!matchesProductFilter(product, activeProductFilter)) return false;
+    if (!tokens.length) return true;
+    const searchable = normalizeProductSearch(`${product.title} ${product.id}`);
+    return searchable.includes(search) || tokens.every(token => searchable.includes(token));
+  });
+}
+
+function normalizeProductSearch(value) {
+  return String(value || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[‐‑‒–—-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function clearProductSearch() {
+  if (!els.productSearch) return;
+  els.productSearch.value = '';
+  render();
+  els.productSearch.focus();
 }
 
 function isProductVisibleForShowroom(product, showroom) {
@@ -433,7 +469,19 @@ function matchesProductFilter(product, filter) {
 function render() {
   els.grid.innerHTML = '';
 
-  getVisibleProducts().forEach(product => {
+  const visibleProducts = getVisibleProducts();
+  const searchValue = els.productSearch?.value || '';
+  if (els.productSearchClear) els.productSearchClear.hidden = !searchValue;
+  if (els.productSearchStatus) {
+    const hasQuery = Boolean(searchValue.trim());
+    const status = !hasQuery ? '' : visibleProducts.length === 0
+      ? (activeProductFilter === 'all' ? 'Geen producten gevonden.' : 'Geen producten in deze categorie. Kies Alles om breder te zoeken.')
+      : (visibleProducts.length === 1 ? '1 product gevonden.' : `${visibleProducts.length} producten gevonden.`);
+    els.productSearchStatus.hidden = !hasQuery;
+    if (els.productSearchStatus.textContent !== status) els.productSearchStatus.textContent = status;
+  }
+
+  visibleProducts.forEach(product => {
     const qty = cart[product.id] || 0;
     const stock = Number(stockByProduct[product.id] || 0);
     const stockClass = stock <= 0 ? 'empty' : stock <= 2 ? 'low' : '';
