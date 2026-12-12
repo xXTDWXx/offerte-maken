@@ -25,6 +25,14 @@
       pickupOnly: true
     },
     {
+      id: 'showroom::traditionele-combi-sauna-kortrijk',
+      productId: 'sauna::traditionele-combi-sauna',
+      location: 'Kortrijk',
+      basePrice: 3000,
+      total: 3000,
+      pickupOnly: true
+    },
+    {
       id: 'showroom::barrelsauna-tr230-x-panorama-gent',
       productId: 'sauna::barrelsauna-tr230-x-–-panorama',
       location: 'Gent',
