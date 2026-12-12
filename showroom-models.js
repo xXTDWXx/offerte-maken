@@ -8,6 +8,23 @@
   const includedOptionsTotal = Object.values(optionPrices).reduce((sum, price) => sum + price, 0);
   const offers = [
     {
+      id: 'showroom::infra4health-i160c-kortrijk',
+      productId: 'sauna::i160c-infrarood-sauna',
+      title: 'Infra4Health i160C hoekcabine',
+      location: 'Kortrijk',
+      basePrice: 2500,
+      total: 2500,
+      pickupOnly: true
+    },
+    {
+      id: 'showroom::traditionele-combi-sauna-brugge',
+      productId: 'sauna::traditionele-combi-sauna',
+      location: 'Brugge',
+      basePrice: 3000,
+      total: 3000,
+      pickupOnly: true
+    },
+    {
       id: 'showroom::barrelsauna-tr230-x-panorama-gent',
       productId: 'sauna::barrelsauna-tr230-x-–-panorama',
       location: 'Gent',
@@ -45,7 +62,7 @@
         ...source,
         ...(offer.images?.length ? { image: offer.images[0].src, gallery_images: offer.images, images: [], secondary_image: null } : {}),
         id: offer.id,
-        title: `${source.title} — showroommodel ${offer.location}`,
+        title: `${offer.title ?? source.title} — showroommodel ${offer.location}`,
         showroom: offer.location,
         showroom_extra: [],
         showroomOffer: offer,
@@ -59,6 +76,7 @@
           ...specs.filter(spec => {
             const label = String(spec.label).trim().toLowerCase();
             return !['showroom', 'kleur'].includes(label) &&
+              !(offer.pickupOnly && label === 'garantie') &&
               !(offer.fixedPackage && label === 'exclusief' && /dakafwerking/i.test(spec.value));
           })
         ]
@@ -82,8 +100,18 @@
     ];
   }
 
+  function getPickupLabel(product) {
+    const offer = product?.showroomOffer;
+    if (!offer?.pickupOnly) return '';
+    return window.SunspaI18n?.isFrench?.()
+      ? `À retirer sur place à ${offer.location}`
+      : `Zelf afhalen in ${offer.location}`;
+  }
+
   function getPricing(product) {
-    if (!product?.showroomOffer) return null;
+    const offer = product?.showroomOffer;
+    if (!offer) return null;
+    if (offer.pickupOnly) return { originalTotal: offer.total, total: offer.total, discount: 0, percentage: 0 };
     const packageLines = getPackageLines(product);
     const optionTotal = packageLines.length
       ? packageLines.reduce((sum, line) => sum + line.price, 0)
@@ -94,5 +122,5 @@
     return { originalTotal, total, discount, percentage: discount / originalTotal * 100 };
   }
 
-  window.SunspaShowroomModels = { optionPrices, createProducts, getPackageLines, getPricing };
+  window.SunspaShowroomModels = { optionPrices, createProducts, getPackageLines, getPickupLabel, getPricing };
 })();

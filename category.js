@@ -107,6 +107,11 @@ function discountLabel() {
 function productPriceHtml(p) {
   const showroom = window.SunspaShowroomModels?.getPricing(p);
   if (showroom) {
+    const pickup = window.SunspaShowroomModels.getPickupLabel(p);
+    if (pickup) {
+      return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
+        <span class="price-action-note">${escapeHtml(pickup)}</span>`;
+    }
     return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
       <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(showroom.discount))}</span>`;
   }

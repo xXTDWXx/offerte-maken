@@ -137,7 +137,7 @@ function wireProductLayoutResize() {
 }
 
 function getProductAction(product, basePrice = Number(product?.price || 0)) {
-  if (!product || product.showroomOffer?.fixedPackage || Number(product.price) !== Number(basePrice)) return null;
+  if (!product || product.showroomOffer?.pickupOnly || product.showroomOffer?.fixedPackage || Number(product.price) !== Number(basePrice)) return null;
   return window.SunspaPromotions?.getAction(product, {
     stockData: productPromoStock,
     selectExact: hasSpaColorOptions(product.type),
@@ -181,7 +181,7 @@ function showroomPricing(product = currentProduct) {
 
 function enforceShowroomPackage() {
   const offer = currentProduct?.showroomOffer;
-  if (!offer || offer.fixedPackage) return;
+  if (!offer || offer.fixedPackage || offer.pickupOnly) return;
   ['optInstall', 'optCoverTrap', 'optCoverlift', 'optSpaBalancer'].forEach(id => {
     const input = $(id);
     if (!input) return;
@@ -205,6 +205,9 @@ function enforceShowroomPackage() {
 
 function displayPrice(product) {
   const showroom = showroomPricing(product);
+  if (showroom && product.showroomOffer.pickupOnly) {
+    return `${euro(showroom.total)} · ${window.SunspaShowroomModels.getPickupLabel(product)}`;
+  }
   if (showroom && product.showroomOffer.fixedPackage) {
     return `Showroommodel: ${euro(showroom.total)} · ${discountLabel()} ${euro(showroom.discount)}`;
   }
@@ -223,6 +226,7 @@ function displayPrice(product) {
 function productPriceHtml(product, price = Number(product?.price || 0)) {
   const showroom = showroomPricing(product);
   if (showroom) {
+    if (product.showroomOffer.pickupOnly) return escapeHtml(euro(showroom.total));
     return `<span class="price-action-label">Showroommodel · pakketprijs</span>
       ${product.showroomOffer.fixedPackage ? '' : `<span class="price-old">${escapeHtml(euro(showroom.originalTotal))}</span>`}
       <span class="price-current">${escapeHtml(euro(showroom.total))}</span>
@@ -813,7 +817,7 @@ function renderSaunaStockDelivery(product, stockData) {
 
 async function getCurrentOfferDeliveryTerm(product) {
   if (!product) return '';
-  if (product.showroomOffer) return product.showroomOffer.sold ? 'Verkocht' : 'In overleg';
+  if (product.showroomOffer) return product.showroomOffer.sold ? 'Verkocht' : (window.SunspaShowroomModels.getPickupLabel(product) || 'In overleg');
 
   const stockData = await getSpaStockData();
   if (!window.SunspaStockStatus.isFresh(stockData)) return 'Beschikbaarheid en levering op aanvraag';
@@ -848,7 +852,7 @@ function updateSpaStockDelivery() {
   const wrap = $('spaStockDelivery');
   if (currentProduct?.showroomOffer && wrap) {
     wrap.hidden = false;
-    wrap.innerHTML = `<div class="spa-stock-head"><span>Showroommodel</span><span class="spa-stock-state">${escapeHtml(currentProduct.showroomOffer.location)}</span></div><div>${currentProduct.showroomOffer.sold ? 'Verkocht' : 'Levering in overleg'}</div>`;
+    wrap.innerHTML = `<div class="spa-stock-head"><span>Showroommodel</span><span class="spa-stock-state">${escapeHtml(currentProduct.showroomOffer.location)}</span></div><div>${escapeHtml(currentProduct.showroomOffer.sold ? 'Verkocht' : (window.SunspaShowroomModels.getPickupLabel(currentProduct) || 'Levering in overleg'))}</div>`;
     return;
   }
   const showSpaStock = currentProduct && hasSpaColorOptions(currentProduct.type);
@@ -972,8 +976,12 @@ function isInfrared(type) {
   return typeNorm(type).includes('infrarood');
 }
 
+function needsInfraredInstallationFloor(product = currentProduct) {
+  return isInfrared(product?.type) && !product?.showroomOffer?.pickupOnly;
+}
+
 function getInfraredInstallationFloor(product = currentProduct) {
-  if (!isInfrared(product?.type)) return '';
+  if (!needsInfraredInstallationFloor(product)) return '';
   const floor = $('infraredInstallationFloor')?.value;
   return floor === 'gelijkvloers' || floor === 'verdieping' ? floor : '';
 }
@@ -1005,6 +1013,7 @@ const SAUNA_ACCESSORIES = [
 ];
 
 function getAvailableSaunaAccessories(product = currentProduct) {
+  if (product?.showroomOffer?.pickupOnly) return [];
   const type = product?.type || '';
   if (!isSauna(type) && !isInfrared(type)) return [];
   const infrared = isInfrared(type) || typeNorm(type).includes('combi') ||
@@ -1049,8 +1058,8 @@ function getRoofFinishOptions(product = currentProduct) {
   const epdmShinglesOnly = isNivaOrLuccaSauna(product);
 
   return {
-    showRoofGroup: standardRoofOptions || epdmShinglesOnly,
-    showAllRoofOptions: standardRoofOptions && !isCedarOutdoorSauna(product),
+    showRoofGroup: !product?.showroomOffer?.pickupOnly && (standardRoofOptions || epdmShinglesOnly),
+    showAllRoofOptions: !product?.showroomOffer?.pickupOnly && standardRoofOptions && !isCedarOutdoorSauna(product),
     shingles: epdmShinglesOnly
       ? { label: 'EPDM + dakshingles', price: PRICES.sauna_roof_epdm_shingles_unit }
       : { label: 'Shingles dak', price: PRICES.barrel_roof_shingles_unit }
@@ -1275,7 +1284,7 @@ function getSelectedSaunaHeater(product = currentProduct) {
 }
 
 function saunaHeaterOptionsAllowed(product = currentProduct) {
-  return product?.sauna_heating_options !== false &&
+  return !product?.showroomOffer?.pickupOnly && product?.sauna_heating_options !== false &&
     getAvailableSaunaHeaterIds(product).length > 0;
 }
 
@@ -1293,6 +1302,7 @@ function getManualInstallationPrice() {
 }
 
 function installCost(type, product = currentProduct) {
+  if (product?.showroomOffer?.pickupOnly) return 0;
   if (isOverkapping(type)) {
     if (!isMainOverkappingProduct(product)) return 0;
 
@@ -1788,7 +1798,7 @@ function updateOptionUI() {
     $('customInstallationPrice').required = manualInstallation;
     $('customInstallationPrice').disabled = !manualInstallation;
   }
-  const infraredInstallation = isInfrared(type);
+  const infraredInstallation = needsInfraredInstallationFloor();
   if ($('infraredInstallationRow')) $('infraredInstallationRow').hidden = !infraredInstallation;
   if ($('infraredInstallationFloor')) {
     $('infraredInstallationFloor').required = infraredInstallation;
@@ -1941,7 +1951,7 @@ function updateOptionUI() {
 
   const showroom = showroomPricing();
   const grand = roundCurrency(productPriceValue + optionsTotal - (showroom?.discount || 0));
-  if ($('showroomDiscountRow')) $('showroomDiscountRow').hidden = !showroom;
+  if ($('showroomDiscountRow')) $('showroomDiscountRow').hidden = !showroom || Boolean(currentProduct?.showroomOffer?.pickupOnly);
   if ($('showroomDiscountTotal')) $('showroomDiscountTotal').textContent = showroom ? `− ${euro(showroom.discount)}` : '';
 
   if (tProduct) tProduct.textContent = euro(productPriceValue);
@@ -2200,7 +2210,9 @@ function getSelectedOfferLines() {
   }
 
   const showroom = showroomPricing();
-  if (showroom) lines.push({ label: 'Showroomkorting', price: -showroom.discount });
+  const pickup = window.SunspaShowroomModels.getPickupLabel(currentProduct);
+  if (pickup) lines.push({ label: pickup, price: 0 });
+  else if (showroom) lines.push({ label: 'Showroomkorting', price: -showroom.discount });
   if ($('optPralines')?.checked) {
     lines.push({ label: 'pralines', price: 0 });
   }
@@ -3235,7 +3247,7 @@ async function printOfferte({ autoPrint = true } = {}) {
     return;
   }
 
-  if (isInfrared(currentProduct.type) && !getInfraredInstallationFloor()) {
+  if (needsInfraredInstallationFloor() && !getInfraredInstallationFloor()) {
     const input = $('infraredInstallationFloor');
     input?.reportValidity();
     input?.focus();
@@ -4652,7 +4664,7 @@ async function printOfferte({ autoPrint = true } = {}) {
     </div>
 
     <div class="summary-line">
-      <span>Leveringstermijn</span>
+      <span>${productForOffer.showroomOffer?.pickupOnly ? 'Afhaling' : 'Leveringstermijn'}</span>
       <span class="${deliveryTermText ? 'line-fill line-value' : 'line-fill'}">${escapeHtml(deliveryTermText)}</span>
     </div>
   </div>
