@@ -136,6 +136,7 @@
     "Levering & installatie — Verdieping": "Livraison et installation — Étage",
     "Cover & trap inclusief": "Couverture et escalier inclus",
     "Gratis bij bestelling": "Offert à la commande",
+    "Gratis": "Offert",
     "Onderhoudspakket": "Kit d'entretien",
     "Filterset (zwemspa)": "Kit de filtres (spa de nage)",
     "Warmtepomp incl. afstelling*": "Pompe à chaleur avec réglage inclus*",

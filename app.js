@@ -152,14 +152,6 @@ function getProductAction(product) {
   return window.SunspaPromotions?.getCatalogAction(product, spaStockData) || null;
 }
 
-function productActionLabel(product) {
-  return window.SunspaPromotions?.label(product) || 'Actieprijs';
-}
-
-function productActionConditions(product) {
-  return window.SunspaPromotions?.conditions(product) || '';
-}
-
 function discountLabel() {
   return window.SunspaI18n?.isFrench?.() ? 'Réduction' : 'Korting';
 }
@@ -174,11 +166,8 @@ function productPriceHtml(p) {
   }
 
   return `
-    <span class="price-action-label">${escapeHtml(productActionLabel(p))}</span>
-    <span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>
     <span class="price-current">${escapeHtml(euro(action.actionPrice))}</span>
     <span class="price-action-note">${escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
-    <span class="price-action-note">${escapeHtml(productActionConditions(p))}</span>
   `;
 }
 

@@ -100,14 +100,6 @@ function getProductAction(product) {
   return window.SunspaPromotions?.getCatalogAction(product, spaStockData) || null;
 }
 
-function productActionLabel(product) {
-  return window.SunspaPromotions?.label(product) || 'Actieprijs';
-}
-
-function productActionConditions(product) {
-  return window.SunspaPromotions?.conditions(product) || '';
-}
-
 function discountLabel() {
   return window.SunspaI18n?.isFrench?.() ? 'Réduction' : 'Korting';
 }
@@ -115,9 +107,7 @@ function discountLabel() {
 function productPriceHtml(p) {
   const showroom = window.SunspaShowroomModels?.getPricing(p);
   if (showroom) {
-    return `<span class="price-action-label">Showroommodel · pakketprijs</span>
-      <span class="price-old">${escapeHtml(euro(showroom.originalTotal))}</span>
-      <span class="price-current">${escapeHtml(euro(showroom.total))}</span>
+    return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
       <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(showroom.discount))}</span>`;
   }
   const action = getProductAction(p);
@@ -129,11 +119,8 @@ function productPriceHtml(p) {
   }
 
   return `
-    <span class="price-action-label">${escapeHtml(productActionLabel(p))}</span>
-    <span class="price-old">${escapeHtml(euro(action.originalPrice))}</span>
     <span class="price-current">${escapeHtml(euro(action.actionPrice))}</span>
     <span class="price-action-note">${escapeHtml(discountLabel() + ' ' + euro(action.discount))}</span>
-    <span class="price-action-note">${escapeHtml(productActionConditions(p))}</span>
   `;
 }
 
