@@ -13,7 +13,11 @@
       location: 'Gent',
       basePrice: 6795,
       total: 6795,
-      fixedPackage: { installation: 995, radiusKm: 50, heater: 495, shingles: 375 }
+      fixedPackage: { installation: 995, radiusKm: 50, heater: 495, shingles: 375 },
+      images: [
+        { src: 'images/showroom/barrelsauna-tr230-x-gent-vooraanzicht.webp', label: 'TR230-X Panorama showroommodel Gent — vooraanzicht' },
+        { src: 'images/showroom/barrelsauna-tr230-x-gent-zijaanzicht.webp', label: 'TR230-X Panorama showroommodel Gent — zijaanzicht' }
+      ]
     },
     { id: 'showroom::bullfrog-m7-gent', productId: 'spa::bullfrog-m7', location: 'Gent', sold: true, innerColor: 'Solitude', cabinetColor: 'Ebony', total: 21495,
       images: [

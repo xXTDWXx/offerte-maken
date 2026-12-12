@@ -369,6 +369,53 @@
       font-size:13px;
     }
 
+    /* Promotions have two notes: give the discount and conditions their own rows. */
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note){
+      grid-template-columns:max-content minmax(0, 1fr);
+      width:min(360px, calc(100vw - 64px));
+      max-width:100%;
+      min-width:0;
+      box-sizing:border-box;
+      justify-content:stretch;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-action-label{
+      min-width:0;
+      max-width:100%;
+      box-sizing:border-box;
+      white-space:normal;
+      overflow-wrap:anywhere;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-old{
+      grid-column:1 / -1;
+      grid-row:2;
+      justify-self:end;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-current{
+      grid-row:3;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-action-note{
+      grid-column:1 / -1;
+      grid-row:4;
+      max-width:100%;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      text-align:right;
+      line-height:1.35;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-action-note + .price-action-note{
+      grid-row:5;
+      font-weight:600;
+    }
+
+    .product-configurator .modal-price:has(.price-action-note + .price-action-note) .price-action-note:empty{
+      display:none;
+    }
+
     .product-workspace{
       display:grid;
       grid-template-columns:minmax(360px, 42%) minmax(480px, 1fr);
@@ -1971,7 +2018,7 @@
   </main>
 
   <script src="i18n.js?v=pralines-20261212"></script>
-  <script src="showroom-models.js?v=tr230-gent-20261212"></script>
+  <script src="showroom-models.js?v=tr230-fotos-20261212"></script>
   <script src="stock-status.js?v=sauna-stock-20261026"></script>
   <script src="promotions.js?v=voorraad-20261211-2"></script>
   <script src="product.js?v=tr230-gent-20261212"></script>
