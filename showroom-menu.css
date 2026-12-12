@@ -493,27 +493,6 @@ body.showroom-menu-proposal #grid .card-price .price-action-note {
   font-weight: 750;
   line-height: 1.3;
 }
-body.showroom-menu-proposal #grid .card--promotion .card-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-}
-body.showroom-menu-proposal #grid .card--promotion .card-title::after {
-  content: "";
-  align-self: center;
-  flex: 0 0 6px;
-  width: 6px;
-  height: 6px;
-  margin-right: 3px;
-  border-right: 2px solid #627585;
-  border-top: 2px solid #627585;
-  transform: rotate(45deg);
-}
-body.showroom-menu-proposal #grid .card--promotion .card-specs,
-body.showroom-menu-proposal #grid .card--promotion .card-cta {
-  display: none;
-}
 body.showroom-menu-proposal #grid .promo-badge {
   top: 9px;
   right: 9px;

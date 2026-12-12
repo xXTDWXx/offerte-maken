@@ -7,6 +7,14 @@
   });
   const includedOptionsTotal = Object.values(optionPrices).reduce((sum, price) => sum + price, 0);
   const offers = [
+    {
+      id: 'showroom::barrelsauna-tr230-x-panorama-gent',
+      productId: 'sauna::barrelsauna-tr230-x-–-panorama',
+      location: 'Gent',
+      basePrice: 6795,
+      total: 6795,
+      fixedPackage: { installation: 995, radiusKm: 50, heater: 495, shingles: 375 }
+    },
     { id: 'showroom::bullfrog-m7-gent', productId: 'spa::bullfrog-m7', location: 'Gent', sold: true, innerColor: 'Solitude', cabinetColor: 'Ebony', total: 21495,
       images: [
         { src: 'images/showroom/bullfrog-m7-gent-vooraanzicht.jpeg', label: 'M7 showroommodel Gent — vooraanzicht' },
@@ -37,24 +45,50 @@
         showroom: offer.location,
         showroom_extra: [],
         showroomOffer: offer,
+        price: offer.basePrice ?? source.price,
         price_display: '',
         sale_price: null,
         specs: [
           { label: 'Showroom', value: offer.location },
-          { label: 'Kleur', value: `${offer.innerColor} / ${offer.cabinetColor}` },
-          ...specs.filter(spec => !['showroom', 'kleur'].includes(String(spec.label).toLowerCase()))
+          ...(offer.innerColor && offer.cabinetColor
+            ? [{ label: 'Kleur', value: `${offer.innerColor} / ${offer.cabinetColor}` }] : []),
+          ...specs.filter(spec => {
+            const label = String(spec.label).trim().toLowerCase();
+            return !['showroom', 'kleur'].includes(label) &&
+              !(offer.fixedPackage && label === 'exclusief' && /dakafwerking/i.test(spec.value));
+          })
         ]
       };
     });
   }
 
+  function getPackageLines(product, french = false) {
+    const offer = product?.showroomOffer;
+    const pack = offer?.fixedPackage;
+    if (!pack) return [];
+    return [
+      {
+        label: french
+          ? `Montage (dans un rayon de ${pack.radiusKm} km du showroom de Gand à Lievegem)`
+          : `Montage (binnen een straal van ${pack.radiusKm} km rond showroom Gent in Lievegem)`,
+        price: pack.installation
+      },
+      { label: french ? 'Poêle de sauna' : 'Saunakachel', price: pack.heater },
+      { label: french ? 'Bardeaux de toiture' : 'Dakshingles', price: pack.shingles }
+    ];
+  }
+
   function getPricing(product) {
     if (!product?.showroomOffer) return null;
-    const originalTotal = Math.round((Number(product.price) + includedOptionsTotal) * 100) / 100;
+    const packageLines = getPackageLines(product);
+    const optionTotal = packageLines.length
+      ? packageLines.reduce((sum, line) => sum + line.price, 0)
+      : includedOptionsTotal;
+    const originalTotal = Math.round((Number(product.price) + optionTotal) * 100) / 100;
     const total = product.showroomOffer.total;
     const discount = Math.round((originalTotal - total) * 100) / 100;
     return { originalTotal, total, discount, percentage: discount / originalTotal * 100 };
   }
 
-  window.SunspaShowroomModels = { optionPrices, createProducts, getPricing };
+  window.SunspaShowroomModels = { optionPrices, createProducts, getPackageLines, getPricing };
 })();

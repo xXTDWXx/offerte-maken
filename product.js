@@ -137,7 +137,7 @@ function wireProductLayoutResize() {
 }
 
 function getProductAction(product, basePrice = Number(product?.price || 0)) {
-  if (!product || Number(product.price) !== Number(basePrice)) return null;
+  if (!product || product.showroomOffer?.fixedPackage || Number(product.price) !== Number(basePrice)) return null;
   return window.SunspaPromotions?.getAction(product, {
     stockData: productPromoStock,
     selectExact: hasSpaColorOptions(product.type),
@@ -181,7 +181,7 @@ function showroomPricing(product = currentProduct) {
 
 function enforceShowroomPackage() {
   const offer = currentProduct?.showroomOffer;
-  if (!offer) return;
+  if (!offer || offer.fixedPackage) return;
   ['optInstall', 'optCoverTrap', 'optCoverlift', 'optSpaBalancer'].forEach(id => {
     const input = $(id);
     if (!input) return;
@@ -205,6 +205,9 @@ function enforceShowroomPackage() {
 
 function displayPrice(product) {
   const showroom = showroomPricing(product);
+  if (showroom && product.showroomOffer.fixedPackage) {
+    return `Showroommodel: ${euro(showroom.total)} · ${discountLabel()} ${euro(showroom.discount)}`;
+  }
   if (showroom) return `Showroommodel: ${euro(showroom.total)} (van ${euro(showroom.originalTotal)}, korting ${euro(showroom.discount)})`;
 
   const action = getProductAction(product);
@@ -221,7 +224,7 @@ function productPriceHtml(product, price = Number(product?.price || 0)) {
   const showroom = showroomPricing(product);
   if (showroom) {
     return `<span class="price-action-label">Showroommodel · pakketprijs</span>
-      <span class="price-old">${escapeHtml(euro(showroom.originalTotal))}</span>
+      ${product.showroomOffer.fixedPackage ? '' : `<span class="price-old">${escapeHtml(euro(showroom.originalTotal))}</span>`}
       <span class="price-current">${escapeHtml(euro(showroom.total))}</span>
       <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(showroom.discount))}</span>`;
   }
@@ -1761,13 +1764,25 @@ function updateOptionUI() {
   const tOptions = $('optOptionsTotal');
   const tGrand = $('optGrandTotal');
 
+  const fixedPackageLines = window.SunspaShowroomModels.getPackageLines(currentProduct, Boolean(window.SunspaI18n?.isFrench?.()));
+  const fixedPackage = fixedPackageLines.length > 0;
+  const fixedPackageBlock = $('showroomFixedPackage');
+  if (fixedPackageBlock) {
+    fixedPackageBlock.hidden = !fixedPackage;
+    $('showroomFixedPackageHeading').textContent = window.SunspaI18n?.isFrench?.()
+      ? 'Inclus dans le prix du modèle d’exposition' : 'Inbegrepen in de showroomprijs';
+    $('showroomFixedPackageLines').innerHTML = fixedPackageLines.map(line =>
+      `<div class="totals-row"><span>${escapeHtml(line.label)}</span><strong>${escapeHtml(euro(line.price))}</strong></div>`
+    ).join('');
+  }
+
   const inst = installCost(type);
   const productPriceValue = getCurrentProductPriceValue();
 
   if (optInstallPrice) optInstallPrice.textContent = euro(inst);
   const manualInstallation = requiresManualInstallationPrice();
   const missingInstallation = manualInstallation && getManualInstallationPrice() === null;
-  if (optInstallRow) optInstallRow.style.display = inst > 0 && !manualInstallation ? '' : 'none';
+  if (optInstallRow) optInstallRow.style.display = !fixedPackage && inst > 0 && !manualInstallation ? '' : 'none';
   if ($('customInstallationRow')) $('customInstallationRow').hidden = !manualInstallation;
   if ($('customInstallationPrice')) {
     $('customInstallationPrice').required = manualInstallation;
@@ -1791,13 +1806,13 @@ function updateOptionUI() {
   const sauna = isSauna(type);
   const canopyInfraredBarrel = isCanopyInfraredBarrel(currentProduct);
   const availableSaunaHeaterIds = getAvailableSaunaHeaterIds(currentProduct);
-  const showStoveGroup = saunaHeaterOptionsAllowed(currentProduct);
+  const showStoveGroup = !fixedPackage && saunaHeaterOptionsAllowed(currentProduct);
   const showElectricHeater = availableSaunaHeaterIds.includes('electric');
   const showWoodStove = availableSaunaHeaterIds.includes('wood');
   const showHuumDrop = availableSaunaHeaterIds.includes('huum-drop');
   const showHarviaCilinder = availableSaunaHeaterIds.includes('harvia-cilinder');
-  const showRoofGroup = roofFinishOptions.showRoofGroup;
-  const showAllRoofOptions = roofFinishOptions.showAllRoofOptions;
+  const showRoofGroup = !fixedPackage && roofFinishOptions.showRoofGroup;
+  const showAllRoofOptions = !fixedPackage && roofFinishOptions.showAllRoofOptions;
   const showInfraredModule = barrelSauna && !canopyInfraredBarrel;
 
   if (optInstall) optInstall.disabled = !bullfrog;
@@ -1873,7 +1888,7 @@ function updateOptionUI() {
 
   enforceShowroomPackage();
 
-  const installLine = (inst > 0 && (!bullfrog || optInstall?.checked)) ? inst : 0;
+  const installLine = (!fixedPackage && inst > 0 && (!bullfrog || optInstall?.checked)) ? inst : 0;
   const coverliftLine = (allowCoverlift && optCoverlift?.checked) ? PRICES.coverlift_unit : 0;
   const bullfrogCoverTrapLine = (bullfrog && optCoverTrap?.checked) ? PRICES.bullfrog_cover_trap_unit : 0;
   const coverlift2Line = (swim && optCoverlift2?.checked) ? PRICES.coverlift_unit : 0;
@@ -1906,6 +1921,7 @@ function updateOptionUI() {
   if (optBarrelInfraredModuleTotal) optBarrelInfraredModuleTotal.textContent = euro(barrelInfraredModuleLine);
 
   const optionsTotal =
+    fixedPackageLines.reduce((sum, line) => sum + line.price, 0) +
     installLine +
     bullfrogCoverTrapLine +
     coverliftLine +
@@ -2085,9 +2101,12 @@ function getSelectedOfferLines() {
   lines.push(...getOverkappingScreenOfferLines());
   lines.push(...getSelectedSaunaAccessoryLines());
 
+  const fixedPackageLines = window.SunspaShowroomModels.getPackageLines(currentProduct, Boolean(window.SunspaI18n?.isFrench?.()));
+  const fixedPackage = fixedPackageLines.length > 0;
   const installation = installCost(type);
+  lines.push(...fixedPackageLines);
 
-  if ((installation > 0 || (requiresManualInstallationPrice() && getManualInstallationPrice() !== null)) && (!bullfrog || $('optInstall')?.checked)) {
+  if (!fixedPackage && (installation > 0 || (requiresManualInstallationPrice() && getManualInstallationPrice() !== null)) && (!bullfrog || $('optInstall')?.checked)) {
     lines.push({
       label: getInfraredInstallationFloor()
         ? `Levering & installatie — ${getInfraredInstallationFloor() === 'verdieping' ? 'Verdieping' : 'Gelijkvloers'}`
@@ -2145,7 +2164,7 @@ function getSelectedOfferLines() {
     });
   }
 
-  const selectedSaunaHeater = saunaHeaterOptionsAllowed(currentProduct) ? getSelectedSaunaHeater() : null;
+  const selectedSaunaHeater = !fixedPackage && saunaHeaterOptionsAllowed(currentProduct) ? getSelectedSaunaHeater() : null;
   if (selectedSaunaHeater) {
     lines.push({
       label: selectedSaunaHeater.note
@@ -2157,8 +2176,8 @@ function getSelectedOfferLines() {
   }
 
   const roofFinishOptions = getRoofFinishOptions(currentProduct);
-  const showRoofGroup = roofFinishOptions.showRoofGroup;
-  const showAllRoofOptions = roofFinishOptions.showAllRoofOptions;
+  const showRoofGroup = !fixedPackage && roofFinishOptions.showRoofGroup;
+  const showAllRoofOptions = !fixedPackage && roofFinishOptions.showAllRoofOptions;
 
   if ($('optBarrelRoofShingles')?.checked && showRoofGroup) {
     lines.push({ label: roofFinishOptions.shingles.label, price: roofFinishOptions.shingles.price });
