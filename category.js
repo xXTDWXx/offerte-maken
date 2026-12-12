@@ -256,27 +256,29 @@ function productMatchesType(product, type) {
   return normalize(product?.type) === normalize(type);
 }
 
+function normalizeCatalogSearch(value) {
+  const text = normalize(value);
+  return window.SunspaI18n?.isFrench?.()
+    ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‐‑‒–—−]/g, '-').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
+    : text;
+}
+
 function productSearchBlob(p) {
-  const bullets = Array.isArray(p?.bullets) ? p.bullets.join(' | ') : '';
-
-  let specText = '';
-
-  if (Array.isArray(p?.specs)) {
-    specText = p.specs.map(s => `${s.label}: ${s.value}`).join(' | ');
-  } else if (p?.specs && typeof p.specs === 'object') {
-    specText = Object.entries(p.specs)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join(' | ');
+  const bullets = Array.isArray(p?.bullets) ? p.bullets : [];
+  const specs = Array.isArray(p?.specs) ? p.specs.map(s => [s.label, s.value]) : Object.entries(p?.specs || {});
+  const raw = [p?.title, p?.type, getMerk(p), bullets.join(' | '), specs.map(([key, value]) => `${key}: ${value}`).join(' | ')];
+  const i18n = window.SunspaI18n;
+  if (i18n?.isFrench?.()) {
+    const categories = {
+      spa: 'Spa', zwemspa: 'Zwemspa', barrelsauna: 'Barrelsauna', infrarood: 'Infrarood',
+      'combi sauna': 'Combi sauna', sauna: 'Finse sauna', 'sauna pod': 'Sauna pod',
+      overkapping: 'Overkapping', overkappingen: 'Overkappingen'
+    };
+    raw.push(i18n.t(p?.title || ''), i18n.t(categories[normalize(p?.type)] || p?.type || ''),
+      ...bullets.map(value => i18n.t(value)),
+      ...specs.map(([key, value]) => `${i18n.t(key)} : ${i18n.t(value)}`));
   }
-
-  return normalize([
-    p?.title,
-    window.SunspaI18n?.isFrench?.() ? window.SunspaI18n.t(p?.title || "") : "",
-    p?.type,
-    getMerk(p),
-    bullets,
-    specText
-  ].join(' '));
+  return normalizeCatalogSearch(raw.join(' '));
 }
 
 function getCategoryTitle(type) {
@@ -514,7 +516,7 @@ function filterProducts() {
   const currentType = getTypeFromUrl();
   const selectedBrand = brandFilter?.value || '';
   const search = searchInput?.value || '';
-  const searchNorm = normalize(search);
+  const searchNorm = normalizeCatalogSearch(search);
   const selectedShowroom = getShowroomFromUrl();
   const isGlobalSearch = Boolean(searchNorm);
 
