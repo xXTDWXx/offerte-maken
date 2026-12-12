@@ -555,7 +555,7 @@ function showOfferPreview(html) {
   const printButton = document.createElement('button');
   printButton.type = 'button';
   printButton.className = 'btn btn-primary';
-  printButton.textContent = window.SunspaI18n?.isFrench?.() ? "Imprimer l'offre" : 'Print offerte';
+  printButton.textContent = window.SunspaI18n?.isFrench?.() ? "Imprimer le devis" : 'Print offerte';
 
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
@@ -563,7 +563,7 @@ function showOfferPreview(html) {
   closeButton.textContent = window.SunspaI18n?.isFrench?.() ? 'Fermer' : 'Sluiten';
 
   const frame = document.createElement('iframe');
-  frame.title = window.SunspaI18n?.isFrench?.() ? "Aperçu de l'offre" : 'Voorbeeld offerte';
+  frame.title = window.SunspaI18n?.isFrench?.() ? "Aperçu du devis" : 'Voorbeeld offerte';
   frame.style.cssText = [
     'width:100%',
     'height:100%',
@@ -2055,7 +2055,7 @@ function wireOptionHandlers() {
   }
 }
 
-function getSelectedOfferLines() {
+function getSelectedOfferLines({ forFrenchPrint = false } = {}) {
   if (!currentProduct) return [];
   enforceShowroomPackage();
 
@@ -2070,17 +2070,18 @@ function getSelectedOfferLines() {
   const innerColor = showSpaColors ? ($('spaInnerColor')?.value || '') : '';
   const cabinetColor = showSpaColors ? ($('spaCabinetColor')?.value || '') : '';
 
-  let productLabel = escapeHtml(currentProduct.title || 'Product');
+  const localize = value => forFrenchPrint ? (window.SunspaI18n?.t?.(value) || value) : value;
+  let productLabel = escapeHtml(localize(currentProduct.title || (forFrenchPrint ? 'Produit' : 'Product')));
   const productDimensions = String(
     getSpecValue(selectedVariant, 'Afmeting') || getSpecValue(selectedVariant, 'Afmetingen') ||
     (selectedVariant?.label && /^afmeting(?:en)?$/i.test(getVariantLabel(currentProduct)) ? selectedVariant.label : '') ||
     getSpecValue(currentProduct, 'Afmeting') || getSpecValue(currentProduct, 'Afmetingen') || ''
   ).trim();
-  if (productDimensions) productLabel += ` — ${escapeHtml(productDimensions)}`;
+  if (productDimensions) productLabel += ` — ${escapeHtml(forFrenchPrint ? productDimensions.replace(/\s*[xX×]\s*(?=\d)/g, ' × ') : productDimensions)}`;
   const detailParts = [];
 
   if (selectedVariant?.label && selectedVariant.label !== productDimensions) {
-    detailParts.push(`${getVariantLabel(currentProduct)}: ${selectedVariant.label}`);
+    detailParts.push(`${localize(getVariantLabel(currentProduct))}${forFrenchPrint ? ' : ' : ': '}${localize(selectedVariant.label)}`);
   }
 
   if (innerColor) detailParts.push(`${innerColor}`);
@@ -2176,10 +2177,12 @@ function getSelectedOfferLines() {
 
   const selectedSaunaHeater = !fixedPackage && saunaHeaterOptionsAllowed(currentProduct) ? getSelectedSaunaHeater() : null;
   if (selectedSaunaHeater) {
+    const heaterLabel = forFrenchPrint ? frenchQuoteLineLabel(selectedSaunaHeater.label) : selectedSaunaHeater.label;
+    const heaterNote = forFrenchPrint ? frenchQuoteLineLabel(selectedSaunaHeater.note || '') : selectedSaunaHeater.note;
     lines.push({
-      label: selectedSaunaHeater.note
-        ? `${selectedSaunaHeater.label}<br><span style="font-size:12px;color:#475569;">${selectedSaunaHeater.note}</span>`
-        : selectedSaunaHeater.label,
+      label: heaterNote
+        ? `${heaterLabel}<br><span style="font-size:12px;color:#475569;">${heaterNote}</span>`
+        : heaterLabel,
       price: selectedSaunaHeater.price,
       is_html: Boolean(selectedSaunaHeater.note)
     });
@@ -2268,7 +2271,7 @@ function getTermsHtml(type, validUntil) {
 
   terms.push(french
     ? `<li>Les prix s'entendent hors frais de grue, sauf mention contraire.<br>
-  Livraison et installation selon les conditions convenues (passage suffisant, absence d'obstacles et aide sur place).<br>
+  La livraison et l’installation se font selon les conditions convenues (passage suffisamment large, absence d’obstacles et aide sur place).<br>
   Conditions de paiement : acompte de 10 % à la commande, solde au plus tard une semaine avant la livraison.</li>`
     : `<li>Prijzen zijn exclusief kraankosten tenzij anders vermeld.<br>
   Levering & plaatsing volgens afgesproken voorwaarden (voldoende doorgang, geen obstakels & hulp)<br>
@@ -2279,7 +2282,7 @@ function getTermsHtml(type, validUntil) {
       <li>
         Sunspa Benelux accorde une garantie de 5 ans sur la cuve,
         de 2 ans sur les pièces techniques et électroniques
-        et de 1 an sur l'UV à compter de la date de livraison.
+        et d’un an sur le système UV, à compter de la date de livraison.
       </li>
     ` : `
       <li>
@@ -2291,8 +2294,8 @@ function getTermsHtml(type, validUntil) {
   } else if (isInfrared(type)) {
     terms.push(french ? `
       <li>
-        Sunspa Benelux accorde une garantie de 20 ans sur les émetteurs full spectrum
-        et de 2 ans sur les pièces techniques et électroniques à compter du jour de la livraison.
+        Sunspa Benelux accorde une garantie de 20 ans sur les émetteurs à spectre complet
+        et de 2 ans sur les pièces techniques et électroniques à compter de la date de livraison.
         Les émetteurs doivent toujours être remplacés par le client lui-même,
         y compris pendant la période de garantie.
       </li>
@@ -2319,8 +2322,8 @@ function getTermsHtml(type, validUntil) {
   }
 
   terms.push(french
-    ? `<li><strong>Garantie : Usage professionnel</strong><br>
-    L’appareil sera utilisé à des fins professionnelles (location). Par conséquent, nos 2 ans de service gratuit ne s’appliquent plus.<br>
+    ? `<li><strong>Garantie : usage professionnel</strong><br>
+    L’appareil sera utilisé à des fins professionnelles (location). Par conséquent, le service gratuit de deux ans ne s’applique plus.<br>
     En cas de panne, des frais de déplacement seront systématiquement facturés.</li>`
     : `<li><strong>Garantie: Professioneel gebruik</strong><br>
     Het toestel zal gebruikt worden op professioneel vlak (verhuur). Hierdoor vervalt onze 2 jaar gratis service.<br>
@@ -2467,7 +2470,9 @@ function translateElectricalContentHtml(html) {
     .replace(/amp\./g, 'A')
     .replace(/(\d+)\s*A C courbe/g, '$1 A courbe C')
     .replace(/3 x 16 amp/g, '3 x 16 A')
-    .replace(/driefase/g, 'triphasé');
+    .replace(/driefase/g, 'triphasé')
+    .replace(/(\d+)x (phase|neutre)/g, '$1 × $2')
+    .replace(/(phase)(?=\d)/g, '$1 ');
 }
 
 function getEliteMassagePumpCount(product) {
@@ -2576,7 +2581,7 @@ function getElectricalSchemaPageHtml(schema, product, installationFloor = getInf
           <h2>${french ? 'ÉTAGE' : 'VERDIEP'}</h2>
           <p class="delivery-card-intro">
             ${french
-              ? "Le sauna est d'abord livré par le transporteur, le client le monte à l'étage sous sa propre responsabilité"
+              ? "Le transporteur dépose le sauna et le client le monte ensuite à l’étage sous sa propre responsabilité."
               : 'Sauna wordt eerst afgezet met transport, klant doet deze op eigen verantwoordelijkheid naar boven'}
           </p>
         </div>
@@ -2605,7 +2610,7 @@ function getElectricalSchemaPageHtml(schema, product, installationFloor = getInf
     ? `
         <p class="delivery-crane-message">
           ${french
-            ? 'En raison de ses dimensions, ce spa ne peut être livré qu’avec une entreprise de grutage. Ces frais sont à la charge du client.'
+            ? 'En raison de ses dimensions, la livraison de ce spa nécessite l’intervention d’une entreprise de grutage. Ces frais sont à la charge du client.'
             : 'Deze spa kan door de afmeting enkel geleverd worden met een kraanfirma. Deze kosten zijn ten laste van de klant.'}
         </p>
       `
@@ -2675,7 +2680,7 @@ function getElectricalSchemaPageHtml(schema, product, installationFloor = getInf
           <h2>${french ? "Support et conditions d'installation" : 'Ondergrond en voorwaarden plaatsing'}</h2>
           <p class="delivery-card-intro">
             ${french
-              ? "Pour ce sauna baril, l'emplacement prévu doit être entièrement accessible, plat et prêt pour l'installation."
+              ? "Pour ce sauna tonneau, l’emplacement doit être accessible, de niveau et prêt pour l’installation."
               : 'Voor deze barrelsauna moet de plaats waar de sauna komt volledig bereikbaar, vlak en klaar zijn voor plaatsing.'}
           </p>
           <ul class="delivery-terms">
@@ -2711,14 +2716,14 @@ function getElectricalSchemaPageHtml(schema, product, installationFloor = getInf
       </div>
       <div class="electrical-content">
         <div class="electrical-intro">
-          <strong>${french ? 'Info pour :' : 'Info voor:'}</strong>
-          <span>${escapeHtml(product?.title || '')}</span>
+          <strong>${french ? 'Modèle :' : 'Info voor:'}</strong>
+          <span>${escapeHtml(french ? (window.SunspaI18n?.t?.(product?.title || '') || product?.title || '') : (product?.title || ''))}</span>
         </div>
         <div class="delivery-card">
-          <h2>PARKING</h2>
+          <h2>${french ? 'STATIONNEMENT' : 'PARKING'}</h2>
           <p class="delivery-card-intro">
             ${french
-              ? "Prévoir suffisamment de parking pour l'installateur, car il s'agit de grands éléments. Camionnette + remorque = 15 m."
+              ? "Prévoyez assez de place pour le véhicule de l’installateur. La camionnette et sa remorque mesurent 15 m au total."
               : 'Voldoende parking voor de installateur aangezien dit grote stukken zijn. Camionet + aanhanger = 15m.'}
           </p>
         </div>
@@ -2735,6 +2740,7 @@ function getElectricalSchemaPageHtml(schema, product, installationFloor = getInf
 function printSixPercentForm() {
   if (!currentProduct || !isMainOverkappingProduct(currentProduct)) return;
 
+  const french = Boolean(window.SunspaI18n?.isFrench?.());
   const productForForm = currentProduct;
   const win = window.open('', '_blank');
   if (!win) return;
@@ -2751,16 +2757,17 @@ function printSixPercentForm() {
     COMPANY_WEBSITE
   ].filter(Boolean).map(value => `<div>${escapeHtml(value)}</div>`).join('');
 
-  const productTitleHtml = escapeHtml(productForForm.title || '-');
+  const productTitle = productForForm.title || '-';
+  const productTitleHtml = escapeHtml(french ? (window.SunspaI18n?.t?.(productTitle) || productTitle) : productTitle);
 
   win.document.open();
   win.document.write(`
     <!doctype html>
-    <html lang="nl">
+    <html lang="${french ? 'fr' : 'nl'}">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>6% formulier ${productTitleHtml}</title>
+        <title>${french ? "Formulaire TVA à 6 %" : "6% formulier"} ${productTitleHtml}</title>
         <style>
           @page {
             size: A4 portrait;
@@ -3145,11 +3152,11 @@ function printSixPercentForm() {
               </div>
               <div class="meta-box">
                 <div class="meta-row">
-                  <div class="meta-label">Datum</div>
+                  <div class="meta-label">${french ? "Date" : "Datum"}</div>
                   <div class="meta-value">${formatDateBelgium(today)}</div>
                 </div>
                 <div class="meta-row">
-                  <div class="meta-label">Product</div>
+                  <div class="meta-label">${french ? "Produit" : "Product"}</div>
                   <div class="meta-value">${productTitleHtml}</div>
                 </div>
               </div>
@@ -3158,47 +3165,49 @@ function printSixPercentForm() {
 
           <div class="content">
             <div class="card">
-              <div class="eyebrow">6% formulier</div>
-              <h1>Klantverklaring toepassing 6% btw</h1>
+              <div class="eyebrow">${french ? "Formulaire TVA à 6 %" : "6% formulier"}</div>
+              <h1>${french ? "Déclaration du client pour l’application du taux de TVA de 6 %" : "Klantverklaring toepassing 6% btw"}</h1>
             </div>
 
             <div class="card">
-              <div class="eyebrow">Projectgegevens</div>
+              <div class="eyebrow">${french ? "Informations sur le projet" : "Projectgegevens"}</div>
               <div class="info-grid">
                 <div class="field-block">
-                  <div class="field-label">Product</div>
+                  <div class="field-label">${french ? "Produit" : "Product"}</div>
                   <div class="field-value-static">${productTitleHtml}</div>
                 </div>
                 <div class="field-block">
-                  <div class="field-label">Datum</div>
+                  <div class="field-label">${french ? "Date" : "Datum"}</div>
                   <div class="field-value"></div>
                 </div>
                 <div class="field-block full">
-                  <div class="field-label">Adres van de woning</div>
+                  <div class="field-label">${french ? "Adresse de l’habitation" : "Adres van de woning"}</div>
                   <div class="field-value"></div>
                 </div>
               </div>
             </div>
 
             <div class="card">
-              <div class="eyebrow">Verklaring klant</div>
+              <div class="eyebrow">${french ? "Déclaration du client" : "Verklaring klant"}</div>
               <ol class="conditions">
-                <li>De werken hebben betrekking op een woning in Belgi&euml;.</li>
-                <li>De woning is minstens 10 jaar oud (eerste ingebruikname minstens 10 jaar geleden).</li>
-                <li>De woning wordt hoofdzakelijk als priv&eacute;woning gebruikt (minstens 50% priv&eacute;).</li>
-                <li>De werken zijn een verbetering, verfraaiing of renovatie van de bestaande woning.</li>
-                <li>De overkapping moet gemonteerd worden door de firma.</li>
-                <li>De constructie is duurzaam verbonden met de woning of het perceel, bijvoorbeeld tegen de gevel gemonteerd, op een vaste fundering geplaatst of bedoeld als vaste, niet-verplaatsbare structuur.</li>
-                <li>De gegevens die de klant doorgeeft zijn correct.</li>
+                <li>${french ? "Les travaux concernent une habitation située en Belgique." : "De werken hebben betrekking op een woning in Belgi&euml;."}</li>
+                <li>${french ? "L’habitation date d’au moins dix ans (première occupation il y a au moins dix ans)." : "De woning is minstens 10 jaar oud (eerste ingebruikname minstens 10 jaar geleden)."}</li>
+                <li>${french ? "L’habitation est utilisée principalement à des fins privées (au moins 50 %)." : "De woning wordt hoofdzakelijk als priv&eacute;woning gebruikt (minstens 50% priv&eacute;)."}</li>
+                <li>${french ? "Les travaux visent à améliorer, à embellir ou à rénover l’habitation existante." : "De werken zijn een verbetering, verfraaiing of renovatie van de bestaande woning."}</li>
+                <li>${french ? "La structure de couverture doit être installée par l’entreprise." : "De overkapping moet gemonteerd worden door de firma."}</li>
+                <li>${french ? "La structure est fixée de manière durable à l’habitation ou au terrain, par exemple à la façade ou sur des fondations fixes. Elle peut aussi être conçue comme une structure fixe, non déplaçable." : "De constructie is duurzaam verbonden met de woning of het perceel, bijvoorbeeld tegen de gevel gemonteerd, op een vaste fundering geplaatst of bedoeld als vaste, niet-verplaatsbare structuur."}</li>
+                <li>${french ? "Les informations communiquées par le client sont exactes." : "De gegevens die de klant doorgeeft zijn correct."}</li>
               </ol>
             </div>
 
             <div class="warning-box">
-              <div class="warning-title">Belangrijke verantwoordelijkheid van de klant</div>
+              <div class="warning-title">${french ? "Responsabilité du client" : "Belangrijke verantwoordelijkheid van de klant"}</div>
               <p>
-                De klant blijft volledig verantwoordelijk dat deze voorwaarden kloppen in de eigen situatie thuis.
+                ${french
+                  ? "Il incombe au client de vérifier que ces conditions s’appliquent à sa situation. Si un contrôle révèle qu’elles ne sont pas remplies, le solde de la TVA reste dû et est entièrement à la charge du client."
+                  : `De klant blijft volledig verantwoordelijk dat deze voorwaarden kloppen in de eigen situatie thuis.
                 Indien bij controle blijkt dat dit niet zo is, blijft het resterende btw-bedrag verplicht nog te betalen.
-                Dit is altijd volledig ten laste van de klant.
+                Dit is altijd volledig ten laste van de klant.`}
               </p>
             </div>
 
@@ -3206,18 +3215,18 @@ function printSixPercentForm() {
               <div class="signature-section">
                 <div class="signature-grid">
                   <div>
-                    <div class="signature-label">Naam koper</div>
+                    <div class="signature-label">${french ? "Nom de l’acheteur" : "Naam koper"}</div>
                     <div class="signature-line"></div>
                   </div>
                   <div>
-                    <div class="signature-label">Handtekening koper</div>
+                    <div class="signature-label">${french ? "Signature de l’acheteur" : "Handtekening koper"}</div>
                     <div class="signature-line"></div>
                   </div>
                 </div>
               </div>
 
               <div class="footer">
-                <div>Door ondertekening bevestigt de klant bovenstaande verklaring gelezen en begrepen te hebben.</div>
+                <div>${french ? "En signant, le client confirme avoir lu et compris la déclaration ci-dessus." : "Door ondertekening bevestigt de klant bovenstaande verklaring gelezen en begrepen te hebben."}</div>
                 <div>${companyInfo}</div>
               </div>
             </div>
@@ -3238,6 +3247,70 @@ function printSixPercentForm() {
   translatePrintWindow(win);
 }
 
+// Preserve the storefront and Dutch print formatting; apply French formatting only to the quote.
+function quoteEuro(value) {
+  return window.SunspaI18n?.isFrench?.()
+    ? new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' }).format(Number(value || 0))
+    : euro(value);
+}
+
+function frenchQuoteLineLabel(label) {
+  const exact = {
+    'Levering & installatie': 'Livraison et installation',
+    'Levering & installatie — Verdieping': 'Livraison et installation à l’étage',
+    'Levering & installatie — Gelijkvloers': 'Livraison et installation au rez-de-chaussée',
+    'Cover & trap inclusief': 'Couverture et marchepied inclus',
+    'Cover & trap Bullfrog': 'Couverture et marchepied Bullfrog',
+    'Coverlift beugel': 'Support du lève-couverture',
+    'Coverlift': 'Lève-couverture',
+    '2e Coverlift': 'Deuxième lève-couverture',
+    "Kit d'entretien": 'Kit d’entretien',
+    'Onderhoudspakket': 'Kit d’entretien',
+    'Onderhoudspakket + filter': 'Kit d’entretien avec filtre',
+    'Spa Balancer pakket + Ultrashock (incl. pH-producten & testers)': 'Kit Spa Balancer avec Ultrashock (produits et tests de pH inclus)',
+    'Digitale meter': 'Testeur numérique',
+    'Filterset (zwemspa)': 'Kit de filtres pour spa de nage',
+    'Rugsteun': 'Dossier',
+    'Grote rugsteun': 'Grand dossier',
+    'Aroma eucalyptus': 'Arôme d’eucalyptus',
+    'EPDM + dakshingles': 'Membrane EPDM et bardeaux',
+    'Shingles dak': 'Toiture en bardeaux',
+    'Heidedak': 'Toiture en bruyère',
+    'Design dak': 'Toiture design',
+    'Showroomkorting': 'Remise sur le modèle d’exposition',
+    'pralines': 'Pralines offertes',
+    'Houtkachel + rookafvoer': 'Poêle à bois avec conduit de fumée',
+    'Harvia Linear 16 houtkachel + rookafvoer': 'Poêle à bois Harvia Linear 16 avec conduit de fumée',
+    'Incl. stenen & montage': 'Pierres et montage inclus',
+    'Incl. Saunastenen, WiFi module, controller & safety rail.': 'Pierres de sauna, module Wi-Fi, commande et barrière de protection inclus.'
+  };
+  if (Object.hasOwn(exact, label)) return exact[label];
+  return window.SunspaI18n?.t?.(label
+    .replace(/^Warmtepomp incl\. afstelling x (\d+)$/, 'Pompe à chaleur avec réglage × $1')
+    .replace(/^Infrarood module x (\d+)$/, 'Module infrarouge × $1')
+    .replace(/^WPC Wand /, 'Paroi en composite WPC ')
+    .replace(/^Screen Antraciet /, 'Store anthracite ')
+    .replace(/^Horizontale Lamellenwand /, 'Paroi à lames horizontales ')
+    .replace(/(\d)\.(\d)(?= m)/g, '$1,$2')
+    .replace(/ x (?=\d+$)/, ' × ')) ?? label;
+}
+
+function frenchQuoteDeliveryTerm(term) {
+  const exact = {
+    'Verkocht': 'Vendu',
+    'In overleg': 'À convenir',
+    'Op aanvraag': 'Sur demande',
+    'Beschikbaarheid en levering op aanvraag': 'Disponibilité et délai de livraison sur demande'
+  };
+  if (Object.hasOwn(exact, term)) return exact[term];
+  const estimate = term.match(/^(?:Onderweg(?: container ([\w-]+))?(?: -)? )?\+\/- (\d+) weken onder voorbehoud$/);
+  if (!estimate) return window.SunspaI18n?.t?.(term) ?? term;
+  const [, container, weeks] = estimate;
+  const transit = container ? `En transit (conteneur ${container}) : `
+    : term.startsWith('Onderweg') ? 'En transit : ' : '';
+  return `${transit}environ ${weeks} ${weeks === '1' ? 'semaine' : 'semaines'} (sous réserve)`.replace(/^environ/, 'Environ');
+}
+
 async function printOfferte({ autoPrint = true } = {}) {
   if (!currentProduct) return;
   if (requiresManualInstallationPrice() && getManualInstallationPrice() === null) {
@@ -3254,6 +3327,7 @@ async function printOfferte({ autoPrint = true } = {}) {
     return;
   }
 
+  const french = Boolean(window.SunspaI18n?.isFrench?.());
   const productForOffer = currentProduct;
   const installationFloor = getInfraredInstallationFloor(productForOffer);
   const win = autoPrint ? window.open('', '_blank') : null;
@@ -3261,13 +3335,15 @@ async function printOfferte({ autoPrint = true } = {}) {
 
   if (win) {
     win.document.open();
-    win.document.write('<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Offerte laden...</title></head><body>Offerte wordt voorbereid...</body></html>');
+    win.document.write(french
+      ? '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Préparation du devis…</title></head><body>Préparation du devis…</body></html>'
+      : '<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Offerte laden...</title></head><body>Offerte wordt voorbereid...</body></html>');
     win.document.close();
     translatePrintWindow(win);
   }
 
   const customer = getCustomerData();
-  const lines = getSelectedOfferLines();
+  const lines = getSelectedOfferLines({ forFrenchPrint: french });
   const totalIncl = lines.reduce((sum, l) => sum + Number(l.price || 0), 0);
   const subtotal = totalIncl / 1.21;
   const btw = totalIncl - subtotal;
@@ -3283,8 +3359,8 @@ async function printOfferte({ autoPrint = true } = {}) {
   const rows = lines.map((line, index) => `
     <tr>
       <td class="col-num">${index + 1}</td>
-      <td class="col-desc">${line.is_html ? line.label : escapeHtml(line.label)}</td>
-      <td class="col-price">${euro(line.price)}</td>
+      <td class="col-desc">${line.is_html ? line.label : escapeHtml(french ? frenchQuoteLineLabel(line.label) : line.label)}</td>
+      <td class="col-price">${quoteEuro(line.price)}</td>
     </tr>
   `).join('');
 
@@ -3299,11 +3375,13 @@ async function printOfferte({ autoPrint = true } = {}) {
     COMPANY_WEBSITE
   ].filter(Boolean).map(v => `<div>${escapeHtml(v)}</div>`).join('');
 
-  const productTitleHtml = escapeHtml(productForOffer.title || '—');
+  const productTitle = productForOffer.title || '—';
+  const productTitleHtml = escapeHtml(french ? (window.SunspaI18n?.t?.(productTitle) || productTitle) : productTitle);
   const productType = productForOffer.type || '';
   const termsHtml = getTermsHtml(productType, validUntil);
   const electricalSchema = await getElectricalSchemaForProduct(productForOffer);
-  const deliveryTermText = await getCurrentOfferDeliveryTerm(productForOffer);
+  const currentDeliveryTerm = await getCurrentOfferDeliveryTerm(productForOffer);
+  const deliveryTermText = french ? frenchQuoteDeliveryTerm(currentDeliveryTerm) : currentDeliveryTerm;
   const electricalSchemaHtml = getElectricalSchemaPageHtml(electricalSchema, productForOffer, installationFloor);
   const offerSheetClass = electricalSchemaHtml ? 'sheet offer-sheet has-next-page' : 'sheet offer-sheet';
   const autoPrintScript = autoPrint
@@ -3320,11 +3398,11 @@ async function printOfferte({ autoPrint = true } = {}) {
 
   const offerHtml = `
     <!doctype html>
-    <html lang="nl">
+    <html lang="${french ? 'fr' : 'nl'}">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Offerte ${productTitleHtml}</title>
+        <title>${french ? "Devis" : "Offerte"} ${productTitleHtml}</title>
        <style>
   @page {
     size: A4 portrait;
@@ -4588,11 +4666,11 @@ async function printOfferte({ autoPrint = true } = {}) {
               </div>
               <div class="offer-meta">
                 <div class="offer-meta-row">
-                  <div class="offer-meta-label">Datum</div>
+                  <div class="offer-meta-label">${french ? "Date" : "Datum"}</div>
                   <div class="offer-meta-value">${formatDateBelgium(today)}</div>
                 </div>
                 <div class="offer-meta-row">
-                  <div class="offer-meta-label">Geldig tot</div>
+                  <div class="offer-meta-label">${french ? "Valable jusqu’au" : "Geldig tot"}</div>
                   <div class="offer-meta-value offer-meta-line"></div>
                 </div>
               </div>
@@ -4603,36 +4681,36 @@ async function printOfferte({ autoPrint = true } = {}) {
 
       <div class="info-grid info-grid-single">
   <div class="card customer-card">
-    <div class="card-title">Klantgegevens</div>
+    <div class="card-title">${french ? "Coordonnées du client" : "Klantgegevens"}</div>
 
     <div class="customer-inline-grid">
       <div class="field-inline">
-        <span class="label-inline">Naam</span>
+        <span class="label-inline">${french ? "Nom" : "Naam"}</span>
         <span class="line-inline"></span>
       </div>
 
       <div class="field-inline">
-        <span class="label-inline">Telefoon</span>
+        <span class="label-inline">${french ? "Téléphone" : "Telefoon"}</span>
         <span class="line-inline"></span>
       </div>
 
       <div class="field-inline">
-        <span class="label-inline">Adres</span>
+        <span class="label-inline">${french ? "Adresse" : "Adres"}</span>
         <span class="line-inline"></span>
       </div>
 
       <div class="field-inline">
-        <span class="label-inline">Telefoon 2</span>
+        <span class="label-inline">${french ? "Téléphone 2" : "Telefoon 2"}</span>
         <span class="line-inline"></span>
       </div>
 
       <div class="field-inline">
-        <span class="label-inline">Plaats</span>
+        <span class="label-inline">${french ? "Localité" : "Plaats"}</span>
         <span class="line-inline"></span>
       </div>
 
       <div class="field-inline">
-        <span class="label-inline">Email</span>
+        <span class="label-inline">${french ? "E-mail" : "Email"}</span>
         <span class="line-inline"></span>
       </div>
 
@@ -4646,8 +4724,8 @@ async function printOfferte({ autoPrint = true } = {}) {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Omschrijving</th>
-                    <th style="text-align:right">Prijs</th>
+                    <th>${french ? "Description" : "Omschrijving"}</th>
+                    <th style="text-align:right">${french ? "Prix" : "Prijs"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -4659,28 +4737,28 @@ async function printOfferte({ autoPrint = true } = {}) {
             <div class="summary">
   <div class="summary-left">
     <div class="summary-line">
-      <span>Voorschot</span>
+      <span>${french ? "Acompte" : "Voorschot"}</span>
       <span class="line-fill"></span>
     </div>
 
     <div class="summary-line">
-      <span>${productForOffer.showroomOffer?.pickupOnly ? 'Afhaling' : 'Leveringstermijn'}</span>
+      <span>${productForOffer.showroomOffer?.pickupOnly ? (french ? 'Retrait sur place' : 'Afhaling') : (french ? 'Délai de livraison' : 'Leveringstermijn')}</span>
       <span class="${deliveryTermText ? 'line-fill line-value' : 'line-fill'}">${escapeHtml(deliveryTermText)}</span>
     </div>
   </div>
   
   <div class="summary-box">
     <div class="summary-row">
-      <span>Subtotaal excl. btw</span>
-      <strong>${euro(subtotal)}</strong>
+      <span>${french ? "Sous-total hors TVA" : "Subtotaal excl. btw"}</span>
+      <strong>${quoteEuro(subtotal)}</strong>
     </div>
     <div class="summary-row">
-      <span>21% btw</span>
-      <strong>${euro(btw)}</strong>
+      <span>${french ? "TVA à 21 %" : "21% btw"}</span>
+      <strong>${quoteEuro(btw)}</strong>
     </div>
     <div class="summary-row total">
-      <span>Totaal</span>
-      <strong>${euro(totalIncl)}</strong>
+      <span>${french ? "Total TTC" : "Totaal"}</span>
+      <strong>${quoteEuro(totalIncl)}</strong>
     </div>
   </div>
 </div>
@@ -4692,35 +4770,35 @@ async function printOfferte({ autoPrint = true } = {}) {
             <div class="signature-section">
   <div class="signature-grid">
     <div class="signature-box">
-      <div class="signature-label">Naam koper</div>
+      <div class="signature-label">${french ? "Nom de l’acheteur" : "Naam koper"}</div>
       <div class="signature-line"></div>
     </div>
 
     <div class="signature-box">
-      <div class="signature-label">Handtekening koper</div>
+      <div class="signature-label">${french ? "Signature de l’acheteur" : "Handtekening koper"}</div>
       <div class="signature-line"></div>
     </div>
 
     <div class="signature-box">
-      <div class="signature-label">Naam verkoper</div>
+      <div class="signature-label">${french ? "Nom du vendeur" : "Naam verkoper"}</div>
       <div class="signature-line"></div>
     </div>
 
     <div class="signature-box">
-      <div class="signature-label">Handtekening verkoper</div>
+      <div class="signature-label">${french ? "Signature du vendeur" : "Handtekening verkoper"}</div>
       <div class="signature-line"></div>
     </div>
   </div>
 </div>
 
             <div class="terms">
-  <h4 class="terms-title">Opmerkingen</h4>
+  <h4 class="terms-title">${french ? "Remarques" : "Opmerkingen"}</h4>
   <ul>
     ${termsHtml}
   </ul>
 </div>
             <div class="footer">
-              <div>Met vriendelijke groeten,<br><strong>Team Sunspa Brugge/Lievegem</strong></div>
+              <div>${french ? "Cordialement," : "Met vriendelijke groeten,"}<br><strong>${french ? "L’équipe Sunspa de Bruges et de Lievegem" : "Team Sunspa Brugge/Lievegem"}</strong></div>
               <div>Wellnessmarkt BV | BE 0843 104 796 | BE75 3800 1777 8151<br>
               Sunspa Benelux | 0483 39 99 67 | sunspabrugge@gmail.com/gentsunspa@gmail.com</div>
             </div>

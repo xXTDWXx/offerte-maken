@@ -98,7 +98,7 @@
       node.innerHTML = '';
       return;
     }
-    const description = showroom ? (french() ? 'Offre showroom' : 'Showroomactie') :
+    const description = showroom ? (french() ? 'Offre sur un modèle d’exposition' : 'Showroomactie') :
       [label(product), conditions(product)].filter(Boolean).join(' · ');
     node.dataset.promoKind = kind;
     node.setAttribute('aria-label', description);

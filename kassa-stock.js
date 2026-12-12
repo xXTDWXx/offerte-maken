@@ -400,7 +400,8 @@ function getVisibleProducts() {
   return getShowroomProducts().filter(product => {
     if (!matchesProductFilter(product, activeProductFilter)) return false;
     if (!tokens.length) return true;
-    const searchable = normalizeProductSearch(`${product.title} ${product.id}`);
+    const frenchTitle = window.SunspaI18n?.isFrench?.() ? window.SunspaI18n.t(product.title) : '';
+    const searchable = normalizeProductSearch(`${product.title} ${product.id} ${frenchTitle}`);
     return searchable.includes(search) || tokens.every(token => searchable.includes(token));
   });
 }

@@ -788,7 +788,66 @@ function renderWizard() {
   activeSection?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function getOfferRowsHtml() {
+function hottubQuoteEuro(value, french) {
+  return french
+    ? new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' }).format(Number(value))
+    : euro(value);
+}
+
+function frenchHottubQuoteLabel(value) {
+  const substitutions = [
+    [/Rond model/g, 'Modèle rond'],
+    [/Ovaal model/g, 'Modèle ovale'],
+    [/Vierkant model/g, 'Modèle carré'],
+    [/Levering & installatie/g, 'Livraison et installation'],
+    [/Kuipkleur:/g, 'Couleur de la cuve :'],
+    [/Opwarming:/g, 'Chauffage :'],
+    [/Kachelupgrade:/g, 'Option de chauffage :'],
+    [/Kachel:/g, 'Appareil de chauffage :'],
+    [/Externe houtkachel/g, 'Poêle à bois externe'],
+    [/Interne houtkachel/g, 'Poêle à bois intégré'],
+    [/Elektrische opwarming/g, 'Chauffage électrique'],
+    [/Hybride opwarming/g, 'Chauffage hybride'],
+    [/^Chauffage : Hybride$/, 'Chauffage : hybride'],
+    [/^Chauffage : Elektrisch$/, 'Chauffage : électrique'],
+    [/Elektrische 3 kW heater met display \(Gecko\)/g, 'Chauffage électrique Gecko de 3 kW avec écran'],
+    [/External - (\d+)\s*kW, (\d+)/g, 'Poêle externe de $1 kW (inox $2)'],
+    [/Integrated - (\d+)\s*kW, (\d+)/g, 'Poêle intégré de $1 kW (inox $2)'],
+    [/Verta - (\d+)\s*kW, (\d+)/g, 'Poêle Verta de $1 kW (inox $2)'],
+    [/Upgrade touchscreen Gecko/g, 'Écran tactile Gecko'],
+    [/\b(?:Extern|Intern) – (?=Poêle)/g, ''],
+    [/Geen massage/g, 'Sans massage'],
+    [/Gecombineerd 8 waterjets \+ 4 airjets/g, '8 jets d’eau et 4 jets d’air'],
+    [/LED water (\d+) jets/g, '$1 jets d’eau avec éclairage LED'],
+    [/Water (\d+) jets/g, '$1 jets d’eau'],
+    [/Air (\d+) jets/g, '$1 jets d’air'],
+    [/Verlichting:/g, 'Éclairage :'],
+    [/Massage:/g, 'Massage :'],
+    [/\b1 hoofdled\b/g, '1 spot LED principal'],
+    [/(\d+) hoofdleds\b/g, '$1 spots LED principaux'],
+    [/10 mini leds/g, '10 mini-LED'],
+    [/Geen filtering/g, 'Sans filtration'],
+    [/Zandfilter/g, 'Filtre à sable'],
+    [/UV-filter/g, 'filtre UV'],
+    [/Filter:/g, 'Filtration :'],
+    [/Cover:/g, 'Couverture :'],
+    [/Thermo Cover/g, 'Couverture isotherme'],
+    [/Extra's:/g, 'Accessoires :'],
+    [/Filterbox/g, 'Coffre pour le filtre'],
+    [/Beitsen/g, 'Application d’une lasure'],
+    [/RVS banden/g, 'Cerclages en inox'],
+    [/Kachelbescherming/g, 'Protection du poêle'],
+    [/\+1m rookkanaal/g, 'Conduit de fumée : 1 m supplémentaire'],
+    [/Gecko Wifi systeem/g, 'Système Wi-Fi Gecko'],
+    [/Instapbeugel/g, 'Poignée d’accès'],
+    [/^pralines$/gi, 'Pralines offertes'],
+    [/^Massage : Geen$/g, 'Massage : sans massage'],
+    [/^Éclairage : Geen$/g, 'Éclairage : aucun']
+  ];
+  return substitutions.reduce((label, [from, to]) => label.replace(from, to), String(value));
+}
+
+function getOfferRowsHtml(french = false) {
   const current = getCurrentConfiguration();
   const lines = [
     { label: `${current.model} / ${current.wood} / ${current.size}`, price: current.basePrice },
@@ -816,13 +875,22 @@ function getOfferRowsHtml() {
   return lines.map((item, index) => `
     <tr>
       <td class="col-num">${index + 1}</td>
-      <td class="col-desc">${escapeHtml(item.label)}</td>
-      <td class="col-price">${euro(item.price)}</td>
+      <td class="col-desc">${escapeHtml(french ? frenchHottubQuoteLabel(item.label) : item.label)}</td>
+      <td class="col-price">${hottubQuoteEuro(item.price, french)}</td>
     </tr>
   `).join("");
 }
 
-function getTermsHtml() {
+function getTermsHtml(french = false) {
+  if (french) return `
+    <li>Les prix s’entendent hors frais de grue, sauf mention contraire.<br>
+    La livraison et l’installation se font selon les conditions convenues (passage suffisamment large, absence d’obstacles et aide sur place).<br>
+    Conditions de paiement : acompte de 10 % à la commande, solde au plus tard une semaine avant la livraison.</li>
+    <li>Sunspa Benelux accorde une garantie de deux ans sur les pièces techniques et électroniques à compter de la date de livraison.</li>
+    <li><strong>Garantie : usage professionnel</strong><br>
+    L’appareil sera utilisé à des fins professionnelles (location). Par conséquent, le service gratuit de deux ans ne s’applique plus.<br>
+    En cas de panne, des frais de déplacement seront systématiquement facturés.</li>
+  `;
   return `
     <li>Prijzen zijn exclusief kraankosten tenzij anders vermeld.<br>
     Levering & plaatsing volgens afgesproken voorwaarden (voldoende doorgang, geen obstakels & hulp)<br>
@@ -835,29 +903,33 @@ function getTermsHtml() {
 }
 
 function printOffer() {
+  const french = Boolean(window.SunspaI18n?.isFrench?.());
   const current = getCurrentConfiguration();
   const subtotal = current.total / 1.21;
   const btw = current.total - subtotal;
   const today = new Date();
-  const productTitleHtml = escapeHtml(`${current.model} - ${current.wood} - ${current.size}`);
-  const rows = getOfferRowsHtml();
+  const model = french ? frenchHottubQuoteLabel(current.model) : current.model;
+  const productTitleHtml = escapeHtml(`${model} - ${current.wood} - ${current.size}`);
+  const rows = getOfferRowsHtml(french);
   const logoHtml = COMPANY_LOGO ? `<img class="offer-logo" src="${encodeURI(COMPANY_LOGO)}" alt="${escapeHtml(COMPANY_NAME)}">` : "";
-  const termsHtml = getTermsHtml();
+  const termsHtml = getTermsHtml(french);
 
   const win = window.open("", "_blank", "width=1100,height=900");
   if (!win) {
-    alert("Pop-up geblokkeerd. Sta pop-ups toe om de offerte te printen.");
+    alert(french
+      ? "La fenêtre d’impression a été bloquée. Autorisez les fenêtres contextuelles pour imprimer le devis."
+      : "Pop-up geblokkeerd. Sta pop-ups toe om de offerte te printen.");
     return;
   }
 
   win.document.open();
   win.document.write(`
     <!doctype html>
-    <html lang="nl">
+    <html lang="${french ? 'fr' : 'nl'}">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Offerte ${productTitleHtml}</title>
+        <title>${french ? "Devis" : "Offerte"} ${productTitleHtml}</title>
         <style>
           @page { size: A4 portrait; margin: 8mm; }
           * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -995,11 +1067,11 @@ function printOffer() {
               </div>
               <div class="offer-meta">
                 <div class="offer-meta-row">
-                  <div class="offer-meta-label">Datum</div>
+                  <div class="offer-meta-label">${french ? "Date" : "Datum"}</div>
                   <div class="offer-meta-value">${formatDateBelgium(today)}</div>
                 </div>
                 <div class="offer-meta-row">
-                  <div class="offer-meta-label">Geldig tot</div>
+                  <div class="offer-meta-label">${french ? "Valable jusqu’au" : "Geldig tot"}</div>
                   <div class="offer-meta-value offer-meta-line"></div>
                 </div>
               </div>
@@ -1008,36 +1080,36 @@ function printOffer() {
 
           <div class="content">
             <div class="intro">
-              <h2>Offerte</h2>
-              <p>Bedankt voor uw interesse. Hieronder vindt u een overzicht van de geselecteerde configuratie en bijhorende opties.</p>
+              <h2>${french ? "Devis" : "Offerte"}</h2>
+              <p>${french ? "Nous vous remercions de votre intérêt. Vous trouverez ci-dessous le détail de la configuration choisie et de ses options." : "Bedankt voor uw interesse. Hieronder vindt u een overzicht van de geselecteerde configuratie en bijhorende opties."}</p>
             </div>
 
             <div class="info-grid-single">
               <div class="card customer-card">
-                <div class="card-title">Klantgegevens</div>
+                <div class="card-title">${french ? "Coordonnées du client" : "Klantgegevens"}</div>
                 <div class="customer-inline-grid">
                   <div class="field-inline">
-                    <span class="label-inline">Naam</span>
+                    <span class="label-inline">${french ? "Nom" : "Naam"}</span>
                     <span class="line-inline"></span>
                   </div>
                   <div class="field-inline">
-                    <span class="label-inline">Telefoon</span>
+                    <span class="label-inline">${french ? "Téléphone" : "Telefoon"}</span>
                     <span class="line-inline"></span>
                   </div>
                   <div class="field-inline">
-                    <span class="label-inline">Adres</span>
+                    <span class="label-inline">${french ? "Adresse" : "Adres"}</span>
                     <span class="line-inline"></span>
                   </div>
                   <div class="field-inline">
-                    <span class="label-inline">Telefoon 2</span>
+                    <span class="label-inline">${french ? "Téléphone 2" : "Telefoon 2"}</span>
                     <span class="line-inline"></span>
                   </div>
                   <div class="field-inline">
-                    <span class="label-inline">Plaats</span>
+                    <span class="label-inline">${french ? "Localité" : "Plaats"}</span>
                     <span class="line-inline"></span>
                   </div>
                   <div class="field-inline">
-                    <span class="label-inline">Email</span>
+                    <span class="label-inline">${french ? "E-mail" : "Email"}</span>
                     <span class="line-inline"></span>
                   </div>
                 </div>
@@ -1046,12 +1118,12 @@ function printOffer() {
 
             <div class="product-highlight">
               <div>
-                <div class="product-highlight-label">Geselecteerd product</div>
+                <div class="product-highlight-label">${french ? "Produit sélectionné" : "Geselecteerd product"}</div>
                 <h3 class="product-highlight-title">${productTitleHtml}</h3>
               </div>
               <div class="product-highlight-price">
-                <small>Totaal offertebedrag</small>
-                <strong>${euro(current.total)}</strong>
+                <small>${french ? "Montant total du devis" : "Totaal offertebedrag"}</small>
+                <strong>${hottubQuoteEuro(current.total, french)}</strong>
               </div>
             </div>
 
@@ -1060,8 +1132,8 @@ function printOffer() {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Omschrijving</th>
-                    <th style="text-align:right">Prijs</th>
+                    <th>${french ? "Description" : "Omschrijving"}</th>
+                    <th style="text-align:right">${french ? "Prix" : "Prijs"}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1073,28 +1145,28 @@ function printOffer() {
             <div class="summary">
               <div class="summary-left">
                 <div class="summary-line">
-                  <span>Voorschot</span>
+                  <span>${french ? "Acompte" : "Voorschot"}</span>
                   <span class="line-fill"></span>
                 </div>
 
                 <div class="summary-line">
-                  <span>Leveringstermijn</span>
+                  <span>${french ? "Délai de livraison" : "Leveringstermijn"}</span>
                   <span class="line-fill"></span>
                 </div>
               </div>
 
               <div class="summary-box">
                 <div class="summary-row">
-                  <span>Subtotaal excl. btw</span>
-                  <strong>${euro(subtotal)}</strong>
+                  <span>${french ? "Sous-total hors TVA" : "Subtotaal excl. btw"}</span>
+                  <strong>${hottubQuoteEuro(subtotal, french)}</strong>
                 </div>
                 <div class="summary-row">
-                  <span>21% btw</span>
-                  <strong>${euro(btw)}</strong>
+                  <span>${french ? "TVA à 21 %" : "21% btw"}</span>
+                  <strong>${hottubQuoteEuro(btw, french)}</strong>
                 </div>
                 <div class="summary-row total">
-                  <span>Totaal</span>
-                  <strong>${euro(current.total)}</strong>
+                  <span>${french ? "Total TTC" : "Totaal"}</span>
+                  <strong>${hottubQuoteEuro(current.total, french)}</strong>
                 </div>
               </div>
             </div>
@@ -1103,36 +1175,36 @@ function printOffer() {
               <div class="signature-section">
                 <div class="signature-grid">
                   <div class="signature-box">
-                    <div class="signature-label">Naam koper</div>
+                    <div class="signature-label">${french ? "Nom de l’acheteur" : "Naam koper"}</div>
                     <div class="signature-line"></div>
                   </div>
 
                   <div class="signature-box">
-                    <div class="signature-label">Handtekening koper</div>
+                    <div class="signature-label">${french ? "Signature de l’acheteur" : "Handtekening koper"}</div>
                     <div class="signature-line"></div>
                   </div>
 
                   <div class="signature-box">
-                    <div class="signature-label">Naam verkoper</div>
+                    <div class="signature-label">${french ? "Nom du vendeur" : "Naam verkoper"}</div>
                     <div class="signature-line"></div>
                   </div>
 
                   <div class="signature-box">
-                    <div class="signature-label">Handtekening verkoper</div>
+                    <div class="signature-label">${french ? "Signature du vendeur" : "Handtekening verkoper"}</div>
                     <div class="signature-line"></div>
                   </div>
                 </div>
               </div>
 
               <div class="terms">
-                <h4 class="terms-title">Opmerkingen</h4>
+                <h4 class="terms-title">${french ? "Remarques" : "Opmerkingen"}</h4>
                 <ul>
                   ${termsHtml}
                 </ul>
               </div>
 
               <div class="footer">
-                <div>Met vriendelijke groeten,<br><strong>Team Sunspa Brugge/Lievegem</strong></div>
+                <div>${french ? "Cordialement," : "Met vriendelijke groeten,"}<br><strong>${french ? "L’équipe Sunspa de Bruges et de Lievegem" : "Team Sunspa Brugge/Lievegem"}</strong></div>
                 <div>Wellnessmarkt BV | BE 0843 104 796 | BE75 3800 1777 8151<br>
                 Sunspa Benelux | 0483 39 99 67 | sunspabrugge@gmail.com/gentsunspa@gmail.com</div>
               </div>
@@ -1155,8 +1227,11 @@ function printOffer() {
 }
 
 function printTechnicalData() {
+  const language = window.SunspaI18n?.lang || "nl";
+  const translate = window.SunspaI18n?.t || (text => text);
   const technicalImages = TECHNICAL_IMAGES.map(image => ({
     ...image,
+    title: translate(image.title),
     src: new URL(image.src, window.location.href).href
   }));
   const imageCards = technicalImages.map((image, index) => `
@@ -1312,14 +1387,14 @@ function printTechnicalData() {
             var imageUrl = getTechnicalImageUrl(image);
             var printWindow = window.open("", "_blank", "width=900,height=900");
             if (!printWindow) {
-              alert("Pop-up geblokkeerd. Sta pop-ups toe om dit schema te printen.");
+              alert(${JSON.stringify(translate("Pop-up geblokkeerd. Sta pop-ups toe om dit schema te printen."))});
               return;
             }
 
             printWindow.document.open();
             printWindow.document.write(
               '<!doctype html>' +
-              '<html lang="nl">' +
+              '<html lang="${language}">' +
               '<head>' +
               '<meta charset="utf-8">' +
               '<meta name="viewport" content="width=device-width, initial-scale=1">' +

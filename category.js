@@ -271,6 +271,7 @@ function productSearchBlob(p) {
 
   return normalize([
     p?.title,
+    window.SunspaI18n?.isFrench?.() ? window.SunspaI18n.t(p?.title || "") : "",
     p?.type,
     getMerk(p),
     bullets,

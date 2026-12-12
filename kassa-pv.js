@@ -11,7 +11,7 @@
   const dayKey = date => new Intl.DateTimeFormat('sv-SE', {
     timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
   }).format(date);
-  const dateLabel = key => new Intl.DateTimeFormat('nl-BE', {
+  const dateLabel = key => new Intl.DateTimeFormat(window.SunspaI18n?.locale || 'nl-BE', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(key + 'T12:00:00Z'));
 
@@ -260,7 +260,10 @@
   }
 
   function rangeLabel(range) {
-    return range.from ? dateLabel(range.from) + ' t/m ' + dateLabel(range.to) : 'Alle datums';
+    if (!range.from) return 'Alle datums';
+    const from = dateLabel(range.from);
+    const to = dateLabel(range.to);
+    return window.SunspaI18n?.isFrench?.() ? `Du ${from} au ${to}` : `${from} t/m ${to}`;
   }
 
   function showroomLabel(showroom) {
@@ -371,7 +374,7 @@
       const day = dayKey(date);
       const heading = day !== previousDay ? '<h2 class="pv-day">' + escapeHtml(dateLabel(day)) + '</h2>' : '';
       previousDay = day;
-      const time = new Intl.DateTimeFormat('nl-BE', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(date);
+      const time = new Intl.DateTimeFormat(window.SunspaI18n?.locale || 'nl-BE', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(date);
       const rows = sale.items.map(item => `<tr>
         <td>${escapeHtml(item.product_title)}</td><td class="number">${escapeHtml(item.quantity)}</td>
         <td class="number">${money(Math.round(Number(item.unit_price) * 100))}</td><td class="number">${money(item.cents)}</td>
@@ -488,6 +491,7 @@
       closePrintDialog();
       document.body.classList.add('pv-print-active');
       try {
+        window.SunspaI18n?.translateDocument(document);
         window.print();
       } catch {
         clearPrintDocument();
