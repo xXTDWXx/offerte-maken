@@ -6,7 +6,7 @@ $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [r
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
 
 # Load the real pure parsing functions without executing network requests.
-foreach ($name in @('Normalize-Container', 'Get-ArrivalDateFromText', 'ConvertFrom-ContainerArrivalsHtml')) {
+foreach ($name in @('Normalize-Container', 'Get-ArrivalDateFromText', 'ConvertFrom-ContainerArrivalsHtml', 'Get-ContainerPlanningSnapshot')) {
   $function = $ast.Find({ param($node)
     $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
   }, $true)
@@ -58,4 +58,26 @@ foreach ($badHtml in @('<form><input name="password_protected_pwd"></form>', '<p
   try { ConvertFrom-ContainerArrivalsHtml $badHtml $today | Out-Null } catch { $failed = $true }
   Assert-Equal $failed $true 'Reject unauthenticated or unrecognised output'
 }
-Write-Host 'Container arrival parser tests passed.'
+$noPause = {}
+$live = Get-ContainerPlanningSnapshot { @{ '79' = @{ arrivalDate = '2026-09-22' } } } $noPause
+Assert-Equal $live.live $true 'Verified planning stays live'
+Assert-Equal $live.dates['79'].arrivalDate '2026-09-22' 'Keep verified arrival'
+$script:planningAttempts = 0
+$recovered = Get-ContainerPlanningSnapshot {
+  $script:planningAttempts++
+  if ($script:planningAttempts -eq 1) { throw 'Simulated network failure' }
+  @{ '79' = @{ arrivalDate = '2026-09-22' } }
+} $noPause
+Assert-Equal $recovered.live $true 'Planning retries a temporary failure'
+Assert-Equal $script:planningAttempts 2 'Stop after the first success'
+$script:planningAttempts = 0
+$offline = Get-ContainerPlanningSnapshot {
+  $script:planningAttempts++
+  throw 'Simulated network failure'
+} $noPause -WarningAction SilentlyContinue
+Assert-Equal $script:planningAttempts 2 'Do not stall inventory with repeated planning failures'
+Assert-Equal $offline.live $false 'Unreachable planning must not be reported as live'
+Assert-Equal $offline.dates.Count 0 'Never invent arrival dates or copy stale dates'
+$invalid = Get-ContainerPlanningSnapshot { @{} } $noPause -WarningAction SilentlyContinue
+Assert-Equal $invalid.live $false 'Empty planning cannot be used'
+Write-Host 'Container arrival parser and fallback tests passed.'

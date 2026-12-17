@@ -414,7 +414,7 @@ function Get-ContainerArrivals {
   $loginUri = $Url.TrimEnd('/') + '?password-protected=login&redirect_to=' + [uri]::EscapeDataString($Url)
 
   try {
-    Invoke-WebRequest -Uri $loginUri -Method Post -WebSession $session -UseBasicParsing -MaximumRedirection 10 -TimeoutSec 30 -Body @{
+    Invoke-WebRequest -Uri $loginUri -Method Post -WebSession $session -UseBasicParsing -MaximumRedirection 10 -TimeoutSec 15 -Body @{
       password_protected_pwd = $Password
       password_protected_rememberme = '1'
       'wp-submit' = 'Log In'
@@ -426,8 +426,33 @@ function Get-ContainerArrivals {
     # A redirect after login can surface as an exception; the authenticated read below is what matters.
   }
 
-  $response = Invoke-WebRequest -Uri $Url -WebSession $session -UseBasicParsing -MaximumRedirection 10 -TimeoutSec 30
+  $response = Invoke-WebRequest -Uri $Url -WebSession $session -UseBasicParsing -MaximumRedirection 10 -TimeoutSec 15
   return ConvertFrom-ContainerArrivalsHtml -Html $response.Content
+}
+
+function Get-ContainerPlanningSnapshot {
+  [CmdletBinding()]
+  param(
+    [scriptblock]$Fetch,
+    [scriptblock]$Pause = { Start-Sleep -Seconds 5 }
+  )
+
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+      $dates = & $Fetch
+      if ($dates -isnot [hashtable] -or $dates.Count -eq 0) {
+        throw 'Container planning returned no verified dates.'
+      }
+      return @{ live = $true; dates = $dates }
+    } catch {
+      if ($attempt -lt 2) {
+        & $Pause
+      }
+    }
+  }
+
+  Write-Warning 'Container planning unavailable after two attempts. Publishing verified inventory without container delivery estimates.'
+  return @{ live = $false; dates = @{} }
 }
 
 function Ensure-Model {
@@ -478,8 +503,11 @@ try {
     -QuantityColumn '' `
     -ContainerColumn 'C'
 
-  $arrivals = Get-ContainerArrivals $ArrivalsUrl $ArrivalsPassword
   $saunaStock = Read-SaunaStock $SaunaStockUrl
+  # Only the optional delivery planning is allowed to degrade. The stock
+  # workbooks above must still load successfully before anything is published.
+  $planning = Get-ContainerPlanningSnapshot { Get-ContainerArrivals $ArrivalsUrl $ArrivalsPassword }
+  $arrivals = $planning.dates
   $models = @{}
 
   foreach ($row in $current.rows) {
@@ -517,6 +545,7 @@ try {
         container = $container
         count = 0
         listed = [bool]$arrival
+        planningUnavailable = -not $planning.live
         arrivalDate = if ($arrival) { $arrival.arrivalDate } else { $null }
         readyDate = if ($arrival) { $arrival.readyDate } else { $null }
         weeks = if ($arrival) { $arrival.weeks } else { $null }
@@ -574,7 +603,7 @@ try {
       }
       containerArrivals = @{
         type = 'password-protected-html'
-        live = $true
+        live = $planning.live
         url = $ArrivalsUrl
       }
     }

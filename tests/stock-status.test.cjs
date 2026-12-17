@@ -46,6 +46,16 @@ async function runStockTests(stockSource, productSource) {
   assert(api.findModel({title:'Fox Elite Javea'}, {models:[{key:''}]}) === null, 'Empty name matched');
   assert(api.findModel({title:'Vogue Angora'}, {models:[{key:'angora'},{key:'angora'}]}) === null, 'Ambiguous name matched');
   assert(api.getAvailability({title:'Vogue Angora',type:'spa'}, stock) === true, 'Fresh stock hidden');
+  const degraded = {...stock, source:{containerArrivals:{live:false}}};
+  assert(api.describe(degraded).includes('Containerplanning tijdelijk niet beschikbaar'), 'Missing planning warning');
+  assert(api.getAvailability({title:'Vogue Angora',type:'spa'}, degraded) === true, 'Missing planning hid fresh inventory');
+  assert(!api.describe({...stock, source:{containerArrivals:{live:true}}}).includes('Containerplanning'), 'Healthy planning showed a warning');
+  const statusDefinition = productSource.slice(productSource.indexOf('function getSpaStockStatus('), productSource.indexOf('function isSelectedInnerColorFastDelivery('));
+  const getSpaStatus = new Function(statusDefinition + '; return getSpaStockStatus;')();
+  const incomingCabinet = item => ({currentTotal:0, sources:{incomingStock:[item]}});
+  assert(getSpaStatus(incomingCabinet({count:2, planningUnavailable:true})).term === 'Onderweg - levertermijn navragen', 'Missing planning produced a guessed ETA');
+  assert(getSpaStatus(incomingCabinet({count:2, weeks:6, container:'79'})).term.includes('6 weken'), 'Verified ETA was lost');
+
 
   assert(api.findModel({title:'Sunspa Serenza'}, stock).key === 'serenity', 'Serenza alias missing');
   assert(api.getAvailability({title:'Sunspa Serenza',type:'spa'}, stock) === true, 'Serenity stock not shown for Serenza');

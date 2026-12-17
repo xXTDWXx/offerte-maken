@@ -165,7 +165,12 @@
     const when = Number.isFinite(date.getTime())
       ? date.toLocaleString('nl-BE', { timeZone: 'Europe/Brussels', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
       : '';
-    if (isFresh(data)) return 'Voorraad bijgewerkt: ' + when;
+    if (isFresh(data)) {
+      const inventory = 'Voorraad bijgewerkt: ' + when;
+      return data?.source?.containerArrivals?.live === false
+        ? inventory + '. Containerplanning tijdelijk niet beschikbaar.'
+        : inventory;
+    }
     return when ? 'Voorraad verouderd (laatste update ' + when + '). Beschikbaarheid navragen.'
       : 'Voorraad tijdelijk niet beschikbaar. Beschikbaarheid navragen.';
   }

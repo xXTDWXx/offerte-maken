@@ -683,7 +683,9 @@ function getSpaStockStatus(cabinet) {
     return {
       key: 'incoming',
       label: 'Onderweg',
-      term: 'Onderweg - +/- 12 weken onder voorbehoud'
+      term: incoming.some(item => item.planningUnavailable === true)
+        ? 'Onderweg - levertermijn navragen'
+        : 'Onderweg - +/- 12 weken onder voorbehoud'
     };
   }
 
