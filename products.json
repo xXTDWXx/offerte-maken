@@ -5061,6 +5061,98 @@
       ]
     },
     {
+      "id": "spa::vogue-discovery",
+      "type": "spa",
+      "merk": "Vogue",
+      "title": "Vogue Discovery",
+      "url": "https://www.sunspabenelux.nl/p/vogue-discovery/",
+      "image": "https://www.sunspabenelux.nl/wp-content/uploads/2022/10/Vogue-Discovery-1.webp",
+      "gallery_images": [
+        {
+          "src": "https://www.sunspabenelux.nl/wp-content/uploads/2022/10/Vogue-Discovery-1.webp",
+          "thumbnail": "https://www.sunspabenelux.nl/wp-content/uploads/2022/10/Vogue-Discovery-1-650x650.webp",
+          "label": "Vogue Discovery"
+        },
+        {
+          "src": "https://www.sunspabenelux.nl/wp-content/uploads/2022/10/BUK2500-2CL-Side-view-scaled.jpg",
+          "thumbnail": "https://www.sunspabenelux.nl/wp-content/uploads/2022/10/BUK2500-2CL-Side-view-scaled-650x650.jpg",
+          "label": "Vogue Discovery zijkant"
+        }
+      ],
+      "price": 9950,
+      "bullets": [],
+      "specs": [
+        {
+          "label": "Zitplaatsen",
+          "value": "6 zitplaatsen"
+        },
+        {
+          "label": "Ligplaatsen",
+          "value": "0 ligplaatsen"
+        },
+        {
+          "label": "Aantal jets",
+          "value": "55 jets"
+        },
+        {
+          "label": "Afmeting",
+          "value": "227 x 227 x 90 cm"
+        },
+        {
+          "label": "Inhoud",
+          "value": "1320 liter"
+        },
+        {
+          "label": "Mini-LED verlichting",
+          "value": "12 stuks"
+        },
+        {
+          "label": "Circulatiepomp",
+          "value": "250 W"
+        },
+        {
+          "label": "Pomp 1",
+          "value": "3 pk"
+        },
+        {
+          "label": "Pomp 2",
+          "value": "3 pk"
+        },
+        {
+          "label": "Heater",
+          "value": "3 kW"
+        },
+        {
+          "label": "Aantal personen",
+          "value": "6 personen"
+        },
+        {
+          "label": "Aantal kussens",
+          "value": "6"
+        },
+        {
+          "label": "Leeg gewicht",
+          "value": "370 kg"
+        },
+        {
+          "label": "Gevuld gewicht",
+          "value": "1690 kg"
+        },
+        {
+          "label": "Filter",
+          "value": "Dual port skim filter"
+        },
+        {
+          "label": "Vorm",
+          "value": "Vierkant"
+        },
+        {
+          "label": "UV",
+          "value": "UV-filter"
+        }
+      ]
+    },
+    {
       "id": "spa::vogue-royal",
       "type": "spa",
       "merk": "Vogue",
