@@ -137,7 +137,7 @@ function wireProductLayoutResize() {
 }
 
 function getProductAction(product, basePrice = Number(product?.price || 0)) {
-  if (!product || product.showroomOffer?.pickupOnly || product.showroomOffer?.fixedPackage || Number(product.price) !== Number(basePrice)) return null;
+  if (!product || product.showroomOffer?.pickupOnly || product.showroomOffer?.fixedPackage || product.showroomOffer?.configurableHeater || Number(product.price) !== Number(basePrice)) return null;
   return window.SunspaPromotions?.getAction(product, {
     stockData: productPromoStock,
     selectExact: hasSpaColorOptions(product.type),
@@ -176,12 +176,14 @@ function discountLabel() {
 }
 
 function showroomPricing(product = currentProduct) {
-  return window.SunspaShowroomModels?.getPricing(product) || null;
+  const heaterPrice = product === currentProduct && product?.showroomOffer?.configurableHeater
+    ? getSelectedSaunaHeater(product)?.price : undefined;
+  return window.SunspaShowroomModels?.getPricing(product, heaterPrice) || null;
 }
 
 function enforceShowroomPackage() {
   const offer = currentProduct?.showroomOffer;
-  if (!offer || offer.fixedPackage || offer.pickupOnly) return;
+  if (!offer || offer.fixedPackage || offer.pickupOnly || offer.configurableHeater) return;
   ['optInstall', 'optCoverTrap', 'optCoverlift', 'optSpaBalancer'].forEach(id => {
     const input = $(id);
     if (!input) return;
@@ -1235,6 +1237,12 @@ const SAUNA_HEATERS_BY_PRODUCT = Object.freeze({
 });
 
 function getAvailableSaunaHeaterIds(product = currentProduct) {
+  if (product?.showroomOffer?.configurableHeater) {
+    // Inherit Lucca's catalogue choices; showroom alternatives are electric only.
+    return [...new Set([product.showroomOffer.configurableHeater.defaultId,
+      ...getAvailableSaunaHeaterIds({...product, id: product.showroomOffer.productId, showroomOffer: undefined})])]
+      .filter(id => id !== 'wood' && id !== 'harvia-linear-16');
+  }
   if ([
     'sauna::traditionele-sauna',
     'sauna::traditionele-combi-sauna',
@@ -1286,7 +1294,10 @@ function getAvailableSaunaHeaterIds(product = currentProduct) {
 
 function getSelectedSaunaHeater(product = currentProduct) {
   const selected = document.querySelector('input[name="barrelStove"]:checked');
-  if (!selected || !getAvailableSaunaHeaterIds(product).includes(selected.value)) return null;
+  if (!selected || !getAvailableSaunaHeaterIds(product).includes(selected.value)) {
+    const defaultId = product?.showroomOffer?.configurableHeater?.defaultId;
+    return defaultId ? (SAUNA_HEATER_OPTIONS[defaultId] || null) : null;
+  }
   return SAUNA_HEATER_OPTIONS[selected.value] || null;
 }
 
@@ -1310,6 +1321,7 @@ function getManualInstallationPrice() {
 
 function installCost(type, product = currentProduct) {
   if (product?.showroomOffer?.pickupOnly) return 0;
+  if (product?.showroomOffer?.configurableHeater) return product.showroomOffer.configurableHeater.installation;
   if (isOverkapping(type)) {
     if (!isMainOverkappingProduct(product)) return 0;
 
@@ -1824,6 +1836,17 @@ function updateOptionUI() {
   const canopyInfraredBarrel = isCanopyInfraredBarrel(currentProduct);
   const availableSaunaHeaterIds = getAvailableSaunaHeaterIds(currentProduct);
   const showStoveGroup = !fixedPackage && saunaHeaterOptionsAllowed(currentProduct);
+  const showroomHeaterNote = $('showroomHeaterNote');
+  if (showroomHeaterNote) {
+    const offer = currentProduct?.showroomOffer;
+    showroomHeaterNote.hidden = !offer?.configurableHeater;
+    if (offer?.configurableHeater) {
+      const price = euro(offer.total);
+      showroomHeaterNote.textContent = window.SunspaI18n?.isFrench?.()
+        ? `${price} avec le poêle Harvia 8 kW et montage ; le prix s'ajuste selon le poêle choisi.`
+        : `${price} inclusief Harvia 8 kW en montage; het prijsverschil met een andere kachel wordt automatisch verrekend.`;
+    }
+  }
   const showElectricHeater = availableSaunaHeaterIds.includes('electric');
   const showWoodStove = availableSaunaHeaterIds.includes('wood');
   const showHuumDrop = availableSaunaHeaterIds.includes('huum-drop');
@@ -4938,7 +4961,9 @@ function renderProduct(p) {
   if ($('optDigitalTester')) $('optDigitalTester').checked = false;
   if ($('optSwimFilterset')) $('optSwimFilterset').checked = false;
   if ($('optWarmtepompQty')) $('optWarmtepompQty').value = '0';
-  document.querySelectorAll('input[name="barrelStove"]').forEach(input => { input.checked = false; });
+  document.querySelectorAll('input[name="barrelStove"]').forEach(input => {
+    input.checked = input.value === p.showroomOffer?.configurableHeater?.defaultId;
+  });
   if ($('optBarrelRoofShingles')) $('optBarrelRoofShingles').checked = false;
   if ($('optBarrelRoofHeather')) $('optBarrelRoofHeather').checked = false;
   if ($('optBarrelRoofDesign')) $('optBarrelRoofDesign').checked = false;

@@ -8,6 +8,14 @@
   const includedOptionsTotal = Object.values(optionPrices).reduce((sum, price) => sum + price, 0);
   const offers = [
     {
+      id: 'showroom::lucca-finse-sauna-kortrijk',
+      productId: 'sauna::lucca-finse-sauna-cabine',
+      title: 'Lucca Finse Sauna',
+      location: 'Kortrijk',
+      total: 5950,
+      configurableHeater: { defaultId: 'electric', defaultPrice: 495, installation: 695, defaultLabel: 'Harvia 8 kW' }
+    },
+    {
       id: 'showroom::infra4health-i160c-kortrijk',
       productId: 'sauna::i160c-infrarood-sauna',
       title: 'Infra4Health i160C hoekcabine',
@@ -116,10 +124,19 @@
       : `Zelf afhalen in ${offer.location}`;
   }
 
-  function getPricing(product) {
+  function getPricing(product, selectedHeaterPrice) {
     const offer = product?.showroomOffer;
     if (!offer) return null;
     if (offer.pickupOnly) return { originalTotal: offer.total, total: offer.total, discount: 0, percentage: 0 };
+    if (offer.configurableHeater) {
+      const pack = offer.configurableHeater;
+      const heater = Number.isFinite(selectedHeaterPrice) ? selectedHeaterPrice : pack.defaultPrice;
+      const baseline = Math.round((Number(product.price) + pack.installation + pack.defaultPrice) * 100) / 100;
+      const discount = Math.round((baseline - offer.total) * 100) / 100;
+      const originalTotal = Math.round((Number(product.price) + pack.installation + heater) * 100) / 100;
+      const total = Math.round((offer.total + heater - pack.defaultPrice) * 100) / 100;
+      return { originalTotal, total, discount, percentage: discount / originalTotal * 100 };
+    }
     const packageLines = getPackageLines(product);
     const optionTotal = packageLines.length
       ? packageLines.reduce((sum, line) => sum + line.price, 0)

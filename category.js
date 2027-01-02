@@ -112,6 +112,11 @@ function productPriceHtml(p) {
       return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
         <span class="price-action-note">${escapeHtml(pickup)}</span>`;
     }
+    if (p.showroomOffer?.configurableHeater) {
+      const french = window.SunspaI18n?.isFrench?.();
+      const note = french ? 'Avec poêle Harvia 8 kW et montage' : 'Met Harvia 8 kW en montage';
+      return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span><span class="price-action-note">${escapeHtml(note)}</span>`;
+    }
     return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
       <span class="price-action-note">${escapeHtml(discountLabel())} ${escapeHtml(euro(showroom.discount))}</span>`;
   }
