@@ -1889,6 +1889,19 @@ function updateOptionUI() {
   if (optBarrelHarviaCilinderRow) optBarrelHarviaCilinderRow.style.display = showHarviaCilinder ? '' : 'none';
   document.querySelectorAll('[data-barrel-stove]').forEach(row => {
     row.style.display = showStoveGroup && availableSaunaHeaterIds.includes(row.dataset.heaterId) ? '' : 'none';
+    const pack = currentProduct?.showroomOffer?.configurableHeater;
+    const price = row.querySelector('.opt-price');
+    const heater = SAUNA_HEATER_OPTIONS[row.dataset.heaterId];
+    if (price && pack && heater) {
+      if (!price.dataset.cataloguePrice) price.dataset.cataloguePrice = price.textContent;
+      const difference = roundCurrency(heater.price - pack.defaultPrice);
+      price.textContent = difference === 0
+        ? (window.SunspaI18n?.isFrench?.() ? 'Inclus' : 'Inbegrepen')
+        : (difference < 0 ? '− ' : '+ ') + euro(Math.abs(difference));
+    } else if (price?.dataset.cataloguePrice) {
+      price.textContent = price.dataset.cataloguePrice;
+      delete price.dataset.cataloguePrice;
+    }
   });
 
   if (optBarrelRoofGroup) optBarrelRoofGroup.style.display = showRoofGroup ? '' : 'none';

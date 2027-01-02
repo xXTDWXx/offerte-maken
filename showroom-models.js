@@ -12,7 +12,7 @@
       productId: 'sauna::lucca-finse-sauna-cabine',
       title: 'Lucca Finse Sauna',
       location: 'Kortrijk',
-      total: 5950,
+      total: 5600,
       configurableHeater: { defaultId: 'electric', defaultPrice: 495, installation: 695, defaultLabel: 'Harvia 8 kW' }
     },
     {
