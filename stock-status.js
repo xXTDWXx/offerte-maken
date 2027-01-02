@@ -106,6 +106,11 @@
 
   function findSaunaStockMatches(product, stockData) {
     const items = Array.isArray(stockData?.saunas?.items) ? stockData.saunas.items : [];
+    // Cedar Outdoor is the supplier's PS200S Square Outdoor (SA2486).
+    // Use the exact article code so other outdoor saunas cannot borrow its stock.
+    if (product?.id === 'sauna::sauna-cabine-cedar-outdoor') {
+      return items.filter(item => normalize(item?.code) === 'sa2486');
+    }
     const candidates = getSaunaStockCandidates(product);
     // Prefer exact names so a standard barrel never borrows half-glass stock.
     for (const candidate of candidates) {
