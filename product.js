@@ -1236,7 +1236,12 @@ const SAUNA_HEATERS_BY_PRODUCT = Object.freeze({
   'sauna::lucca-finse-sauna-cabine': ['vega-35', 'kip-45', 'kip-60', 'delta-36']
 });
 
-function getAvailableSaunaHeaterIds(product = currentProduct) {
+function getAvailableSaunaHeaterIds(product = currentProduct, inheritSharedRange = false) {
+  const showroomHeaters = product?.showroomOffer?.configurableHeater?.allowedIds;
+  if (Array.isArray(showroomHeaters)) return showroomHeaters.filter(id => Boolean(SAUNA_HEATER_OPTIONS[id]));
+  // Lucca itself is restricted to the two requested catalogue heater models.
+  // Traditional/combi models retain their previously configured shared range.
+  if (!inheritSharedRange && product?.id === 'sauna::lucca-finse-sauna-cabine') return ['vega-35', 'kip-45'];
   if (product?.showroomOffer?.configurableHeater) {
     // Inherit Lucca's catalogue choices; showroom alternatives are electric only.
     return [...new Set([product.showroomOffer.configurableHeater.defaultId,
@@ -1252,7 +1257,7 @@ function getAvailableSaunaHeaterIds(product = currentProduct) {
     return getAvailableSaunaHeaterIds({
       id: 'sauna::lucca-finse-sauna-cabine',
       type: 'sauna'
-    }).filter(id => {
+    }, true).filter(id => {
       if (id === 'wood' || id === 'harvia-linear-16') return false;
       const lowerPowerOnly = product.id === 'sauna::traditionele-sauna' ||
         product.id === 'sauna::traditionele-combi-sauna';
@@ -1843,8 +1848,8 @@ function updateOptionUI() {
     if (offer?.configurableHeater) {
       const price = euro(offer.total);
       showroomHeaterNote.textContent = window.SunspaI18n?.isFrench?.()
-        ? `${price} avec le poêle Harvia 8 kW et montage ; le prix s'ajuste selon le poêle choisi.`
-        : `${price} inclusief Harvia 8 kW en montage; het prijsverschil met een andere kachel wordt automatisch verrekend.`;
+        ? `${price} avec le poêle ${offer.configurableHeater.defaultLabel} et montage ; le prix s'ajuste selon le poêle choisi.`
+        : `${price} inclusief ${offer.configurableHeater.defaultLabel} en montage; het prijsverschil met een andere kachel wordt automatisch verrekend.`;
     }
   }
   const showElectricHeater = availableSaunaHeaterIds.includes('electric');

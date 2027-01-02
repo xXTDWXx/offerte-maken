@@ -114,7 +114,8 @@ function productPriceHtml(p) {
     }
     if (p.showroomOffer?.configurableHeater) {
       const french = window.SunspaI18n?.isFrench?.();
-      const note = french ? 'Avec poêle Harvia 8 kW et montage' : 'Met Harvia 8 kW en montage';
+      const heater = p.showroomOffer.configurableHeater.defaultLabel;
+      const note = french ? `Avec poêle ${heater} et montage` : `Met ${heater} en montage`;
       return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span><span class="price-action-note">${escapeHtml(note)}</span>`;
     }
     return `<span class="price-current">${escapeHtml(euro(showroom.total))}</span>
