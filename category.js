@@ -1,5 +1,5 @@
 const SHOWROOM_MODELS_PAGE = document.body.hasAttribute('data-showroom-models');
-const PRODUCTS_URL = new URL('products.json?v=voorraad-20261211', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=prijsweergave-20270102', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 
 const elGrid = document.getElementById('grid');
@@ -118,6 +118,11 @@ function productPriceHtml(p) {
   const action = getProductAction(p);
 
   if (!action) {
+    // Comparison prices are visual only; the current price is the actual offer price.
+    if (Number(p.compare_at_price) > Number(p.price) && Number(p.price) > 0) {
+      return `<del class="price-old">${escapeHtml(euro(p.compare_at_price))}</del>
+        <span class="price-current">${escapeHtml(euro(p.price))}</span>`;
+    }
     const prefix = p.variant_label === 'Uitvoering' && p.variants?.length
       ? (window.SunspaI18n?.isFrench?.() ? 'À partir de ' : 'Vanaf ') : '';
     return escapeHtml(p.price_display || prefix + euro(p.price || 0));

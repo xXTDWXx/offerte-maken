@@ -1,4 +1,4 @@
-const PRODUCTS_URL = new URL('products.json?v=voorraad-20261211', document.baseURI).toString();
+const PRODUCTS_URL = new URL('products.json?v=prijsweergave-20270102', document.baseURI).toString();
 const OVERKAPPING_URL = new URL('overkapping.json?v=20261018', document.baseURI).toString();
 const ELECTRICAL_SCHEMA_URL = new URL('stroom.html', document.baseURI).toString();
 
@@ -236,6 +236,11 @@ function productPriceHtml(product, price = Number(product?.price || 0)) {
   const action = getProductAction(product, price);
 
   if (!action) {
+    // Comparison prices are visual only; all quotes use the actual product price.
+    if (Number(product?.compare_at_price) > price && price > 0 && Number(product.price) === price) {
+      return `<del class="price-old">${escapeHtml(euro(product.compare_at_price))}</del>
+        <span class="price-current">${escapeHtml(euro(price))}</span>`;
+    }
     return escapeHtml(product?.price_display || euro(price || 0));
   }
 

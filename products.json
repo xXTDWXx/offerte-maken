@@ -139,8 +139,8 @@
       "url": "https://www.sunspabenelux.be/p/sunspa-aquavera/",
       "image": "https://www.sunspabenelux.be/wp-content/uploads/2024/06/Aquatique-spa-BJ2000-2MD-Side_768px-1536x1536.png",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2024/06/Aquatique-spa-BJ2000-2MD-Side_768px.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2024/06/Aquatique-spa-BJ2000-2MD-Side_768px-650x650.png","label":"Zijaanzicht Aquatique spa"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2024/06/Aquatique-spa-BJ2000-2MD-Top_800px.png","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2024/06/Aquatique-spa-BJ2000-2MD-Top_800px-650x650.png","label":"Bovenkant Aquatique spa"}],
-      "price": 5995,
-      "sale_price": 5395,
+      "price": 5395,
+      "compare_at_price": 5995,
       "bullets": [],
       "specs": [
         {
@@ -13363,8 +13363,8 @@
       "url": "https://www.sunspabenelux.nl/p/sunspa-atlantica/",
       "image": "https://www.sunspabenelux.nl/wp-content/uploads/2026/01/Sunspa-Atlantica-1-582x574.webp",
       "gallery_images": [{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/01/Sunspa-Atlantica-1-scaled.webp","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/01/Sunspa-Atlantica-1-650x650.webp","label":"Plug and Play Spa Atlantica"},{"src":"https://www.sunspabenelux.be/wp-content/uploads/2026/01/Sunspa-Atlantica-Zijkant-scaled.jpg","thumbnail":"https://www.sunspabenelux.be/wp-content/uploads/2026/01/Sunspa-Atlantica-Zijkant-650x650.jpg","label":"Sunspa Atlantica Zijkant"}],
-      "price": 6895,
-      "sale_price": 5250,
+      "price": 5250,
+      "compare_at_price": 6895,
       "bullets": [],
       "specs": [
         {
